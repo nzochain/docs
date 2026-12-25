@@ -6,7 +6,7 @@ sidebarTitle: "Quickstart"
 
 ## Integração REST (sem SDK)
 
-A NZOChain disponibiliza actualmente integração **através da REST API**. **Não existe ainda um SDK oficial publicado** (incluindo `@nzochain/sdk`). Usa HTTP com o header `X-API-Key`.
+A NZOChain disponibiliza integração **através da REST API**. **Não existe SDK oficial publicado**. Usa HTTP com o header `X-API-Key`.
 
 Base URL:
 
@@ -21,16 +21,18 @@ Contrato recomendado para produtos novos: **`/v1/...`**. Detalhe: [API v1](/api/
 ## B2C — proteger a tua wallet
 
 1. Abre [app.nzochain.com](https://app.nzochain.com).
-2. Liga a carteira e **assina uma mensagem**. É prova de posse — **não move fundos**.
-3. A NZOChain analisa aprovações, contratos e ligações nas **4 redes** suportadas (Ethereum, BNB Chain, Polygon, Arbitrum).
+2. Liga a carteira EVM e **assina uma mensagem**. É prova de posse — **não move fundos**.
+3. A NZOChain analisa aprovações, contratos e ligações nas **18 redes EVM**.
 4. Vês o nível de risco e o que está activo.
-5. Para revogar, confirmas a transacção **na tua carteira**.
+5. Para revogar, confirmas a transacção **na tua carteira**. A revogação só produz efeito depois da confirmação on-chain.
 
 <Warning>
 Se alguém a fingir ser a NZOChain pedir seed ou chave privada, é phishing. Nós nunca pedimos isso.
 </Warning>
 
 Planos: [Free → Premium](/pricing/individual).
+
+Solana tem uma superfície consultiva em [app.nzochain.com/solana](https://app.nzochain.com/solana/). Não a trates como rede EVM. Ver [Solana Advisory](/features/solana-advisory).
 
 ---
 
@@ -40,7 +42,7 @@ Planos: [Free → Premium](/pricing/individual).
 
 1. Cria conta em [developers.nzochain.com](https://developers.nzochain.com).
 2. Cria um projecto.
-3. Gera uma API key (`pk_live_...`). Por omissão as keys novas incluem o scope `wallet.scan` (necessário para `POST /v1/wallets/risk`).
+3. Gera uma API key (`pk_live_...` em produção, `pk_test_...` em sandbox). Por omissão as keys novas incluem `wallet.scan`, `contract.scan`, `transaction.analyze`, `threat.check` e `risk.score`. O scope `forensic.investigate` é opt-in.
 
 ### 2. Autenticação
 
@@ -61,7 +63,7 @@ curl -X POST "https://api.nzochain.com/api/v1/wallets/risk?lang=en" \
   -d '{"wallet":"0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234","network":"ethereum"}'
 ```
 
-`network`: `ethereum` | `bnb` | `polygon` | `arbitrum`.
+`network` EVM: qualquer uma das 18 chaves em [Redes](/networks/overview). Default: `ethereum`.
 
 ### 4. Equivalente com JavaScript `fetch`
 
@@ -72,7 +74,7 @@ const res = await fetch(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-API-Key': process.env.NZOCHAIN_API_KEY, // YOUR_API_KEY no servidor
+      'X-API-Key': process.env.NZOCHAIN_API_KEY,
     },
     body: JSON.stringify({
       wallet: '0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234',
@@ -82,7 +84,6 @@ const res = await fetch(
 );
 
 const payload = await res.json();
-// Sucesso típico (interceptor): { success: true, data: { riskScore, riskLevel, decision, reasons, meta } }
 if (!res.ok || payload.success === false) {
   console.error(payload);
 } else {
@@ -103,6 +104,7 @@ Campos úteis em `data` (quando `success: true`):
 | `riskLevel` | `SAFE` \| `CAUTION` \| `HIGH` \| `CRITICAL` |
 | `decision` | `ALLOW` \| `REVIEW` \| `BLOCK` |
 | `reasons` | lista de frases humanas |
+| `permissions` | aprovações detectadas, quando aplicável |
 
 ### 6. Erros comuns
 
@@ -110,26 +112,29 @@ Campos úteis em `data` (quando `success: true`):
 |---|---|
 | 401 | `X-API-Key` ausente, inválida ou revogada |
 | 403 | `SCOPE_REQUIRED` — falta o scope (ex. `wallet.scan`) |
-| 403 | `PLAN_UPGRADE_REQUIRED` — feature acima do plano (`analyze` / `simulate` / `threats`) |
-| 429 | Free: `RATE_LIMIT` (hard cap). Pagos: `HARD_CEILING` após 3× a quota |
+| 403 | `PLAN_UPGRADE_REQUIRED` — feature acima do plano |
+| 429 | `RATE_LIMIT` ao atingir a quota mensal contratada de API calls |
 
-Tabela completa: [Erros](/api/errors).
+Tabela completa: [Erros](/api/errors). Troubleshooting: [guia](/troubleshooting).
 
 ### 7. Limites do plano (resumo)
 
-| Plano | Calls / mês | Comportamento ao limite |
-|---|---|---|
-| **Free** | 1 000 | Hard cap → `429 RATE_LIMIT` (sem overage pago) |
-| **Starter+** | conforme [Overview](/api/overview) | Overage faturado até **3×**; depois `429 HARD_CEILING` |
+| Plano | Calls / mês | Sims / mês | Comportamento ao limite |
+|---|---|---|---|
+| **Free** | 4 000 | 0 | `429 RATE_LIMIT` |
+| **Starter** | 100 000 | 1 000 | `429 RATE_LIMIT` na quota contratada |
+| **Growth** | 300 000 | 5 000 | `429 RATE_LIMIT` na quota contratada |
+| **Business** | 1 000 000 | 25 000 | `429 RATE_LIMIT` na quota contratada |
+| **Enterprise** | Negociado | Negociado | Limites configurados no contrato; sem quota = fail-closed |
 
-Wallet/contract risk está no **Free**. `analyze` / `simulate` exigem **Starter+**. Threat intel exige **Growth+**.
+Wallet/contract risk está no **Free**. `analyze` / `simulate` exigem **Starter+**. Threat intel exige **Growth+**. Forensics B2B exige Starter+ e scope opt-in `forensic.investigate`.
 
 ### 8. Próximos passos
 
 - Referência de endpoints: [API v1](/api/v1)
 - Quotas e redes: [Overview](/api/overview)
 - Webhook live (`revocation.completed`): [Webhooks](/api/webhooks)
-- Guia no portal (após login): [developers.nzochain.com/quickstart](https://developers.nzochain.com/quickstart)
+- Exemplos públicos: [Early Integration Program](https://github.com/nzochain/early-integration-program)
 
 <Note>
 O caminho legado `POST /api/risk/scan` continua operacional para a app B2C e integrações antigas, mas **não** é a integração recomendada para produtos novos. Ver [Risk Scan (legado)](/api/risk-scan).

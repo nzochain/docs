@@ -1,84 +1,43 @@
 ---
-title: "Wallet Monitoring Across Blockchains"
-description: "Opt-in scheduled re-scan every 6 hours on Ethereum, BNB Chain, Polygon and Arbitrum — not real-time or mempool monitoring."
+title: "Monitorização de wallets"
+description: "Re-scan agendado opt-in a cada 6 horas e reavaliação heurística a cada 4 horas. Real-Time Monitoring é um âmbito separado, ainda não verificado em produção."
 sidebarTitle: "Wallet Monitoring"
 ---
 
-NZOChain's wallet monitoring is **opt-in**. Once you enable it for a wallet, the platform runs a **scheduled re-scan every 6 hours** on the **four supported EVM chains**. It is **not** real-time, mempool, or event-driven continuous monitoring.
+A NZOChain separa três modos. Não os descrevas como o mesmo produto.
 
-Alerts go out on the channels included in your [B2C plan](/pricing/individual).
+| Modo | Cadência | Estado |
+|---|---|---|
+| Scan on-demand | Quando o utilizador ou a API pede | Disponível |
+| Reavaliação heurística | 4 horas, sem consumir quota de scan completo | Disponível (`GET /api/risk/monitoring-cadence`) |
+| Re-scan agendado | 6 horas, **opt-in**, sujeito ao plano | Disponível quando activado |
+| Real-Time Monitoring | Event-driven nas 4 mainnets de prioridade | Âmbito definido; `operationalStatus: NOT_VERIFIED` em produção |
 
-## Alert channels
+`GET /api/risk/monitoring-cadence` devolve `heuristicReassessmentHours: 4` e `scheduledRescanHours: 6`.
 
-Different plans unlock additional alert channels. Choose the ones that fit how you work.
+## Re-scan agendado (B2C)
 
-| Channel | Available on | Notes |
-|---------|-------------|-------|
-| Email | All B2C plans | Included on Free |
-| Push | Basic+ | Browser / app |
-| Telegram | Pro+ | Ligar em Definições → Notificações |
+O re-scan de 6h é **opt-in** e **não** é monitorização de mempool. Os alertas disparam depois de um scan agendado encontrar novos sinais.
 
-<Tip>
-  Connect your Telegram account under **Settings → Notifications → Telegram**. Delivery timing depends on when the next scheduled scan completes and your mail/Telegram provider — not on mempool latency.
-</Tip>
+Limites de wallets (catálogo público `GET /api/plans`):
 
-## How to add and manage monitored wallets
+- Free: 1 wallet
+- Basic: 3 wallets
+- Pro: 10 wallets
+- Premium: 50 wallets
 
-The number of wallets you can monitor depends on your plan:
+Canais de alerta seguem o plano (in-app, Telegram opcional). O re-scan agendado está listado a partir do plano Basic.
 
-- **Free**: 1 wallet
-- **Basic**: 3 wallets
-- **Pro**: 10 wallets
-- **Premium**: 50 wallets
+## Real-Time Monitoring
 
-<Steps>
-  <Step title="Open your dashboard">
-    Log in to NZOChain and navigate to **Wallets** in the left sidebar.
-  </Step>
-  <Step title="Add a wallet">
-    Click **Add Wallet**, then paste the wallet address you want to monitor. You can add any public address — you do not need to connect it with a wallet extension to monitor it.
-  </Step>
-  <Step title="Select chains to monitor">
-    By default NZOChain covers Ethereum, BNB Chain, Polygon and Arbitrum. Solana is **not supported**.
-  </Step>
-  <Step title="Enable scheduled monitoring">
-    Turn on opt-in auto-scan for the wallet. NZOChain will re-scan on the 6-hour schedule and notify you when new risk signals appear.
-  </Step>
-  <Step title="Configure alert preferences">
-    Choose which alert types trigger notifications for this wallet under **Wallet Settings → Alerts**.
-  </Step>
-</Steps>
+Âmbito de prioridade: **Ethereum, BNB Chain, Polygon, Base**. Test-only: Sepolia. Deferred: Arbitrum, Optimism, Avalanche, Gnosis.
 
-## Alert types
+Em produção, `GET /api/risk/networks` reporta `realtimeMonitoringPolicy.operationalStatus = NOT_VERIFIED`. Não há prova operacional para anunciar monitoring contínuo live.
 
-NZOChain generates targeted alerts so you know what a scheduled scan found and what to do next.
+Os planos B2C pagos mencionam um add-on opcional de real-time monitoring. Esse add-on permanece sujeito a capacidade de provider e verificação operacional.
 
-<CardGroup cols={2}>
-  <Card title="New approval detected" icon="eye">
-    Fires when a scan finds a new token approval from your wallet. Includes the contract address, token, and approval amount.
-  </Card>
-  <Card title="High-risk contract interaction" icon="triangle-exclamation">
-    Fires when a scan finds interaction with a contract flagged as malicious, unverified, or linked to known exploits.
-  </Card>
-  <Card title="Phishing / denylist match" icon="shield">
-    Fires when a scan matches known phishing domains, fake dApps, or denylisted addresses.
-  </Card>
-  <Card title="Unusual activity pattern" icon="chart-line">
-    Fires when heuristic anomalies are detected — such as rapid sequential approvals or interactions with newly deployed contracts.
-  </Card>
-</CardGroup>
+## API B2B
 
-## Cross-chain monitoring
+Não existe um endpoint público `GET /api/wallet/monitor`. As rotas legadas `/api/wallet/*` estão retiradas (HTTP 410). Para risco de wallet usa `POST /api/v1/wallets/risk`.
 
-When you add a wallet, NZOChain can scan it on Ethereum, BNB Chain, Polygon and Arbitrum. You do not add the same address separately per chain.
-
-Each alert identifies which chain the finding relates to.
-
-## Monitoring frequency
-
-| Mode | Behavior |
-|------|----------|
-| **Opt-in scheduled** | Re-scan every **6 hours** via cron |
-| **On-demand** | Manual scan from the dashboard or API |
-
-NZOChain does **not** watch the mempool and does **not** offer continuous event-driven monitoring. Expect alerts after the next successful scheduled (or manual) scan — not at transaction confirmation time.
+Webhooks B2B live: apenas `revocation.completed`. Ver [Webhooks](/api/webhooks).

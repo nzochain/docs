@@ -1,0 +1,44 @@
+---
+title: "Simulação de transacções"
+description: "Simulação EVM não-broadcast nas 18 redes, com eth_simulateV1 onde verificado e fallback eth_call nas restantes. Starter+ na API B2B."
+sidebarTitle: "Transaction Simulation"
+---
+
+A simulação mostra o efeito provável de uma transacção **antes** de a assinares. Não faz broadcast e não move fundos.
+
+## API B2B
+
+`POST /api/v1/transactions/simulate`
+
+- Scope: `transaction.analyze`
+- Plano mínimo: **Starter**
+- Quota mensal independente das API calls: Starter 1 000 · Growth 5 000 · Business 25 000 · Enterprise negociado (fail-closed se não configurado)
+- Free: 0 simulações → `403 PLAN_UPGRADE_REQUIRED` ou quota 0
+
+```json
+{
+  "wallet": "0x...",
+  "network": "ethereum",
+  "tx": { "to": "0x...", "data": "0x...", "value": "0" }
+}
+```
+
+`network` aceita as 18 chaves EVM. **Solana é rejeitada** neste endpoint.
+
+## Mecanismo actual
+
+O contrato v1 descreve simulação **Alchemy-native**:
+
+- `eth_simulateV1` com descodificação de logs nas redes verificadas
+- fallback explícito para `eth_call` preflight nas redes sem `eth_simulateV1` verificado (incluindo avalanche, zksync, scroll, sonic, sei)
+- Cronos: RPC público; a matriz de revogação marca preflight de simulação como indisponível
+
+A documentação anterior que exigia Tenderly para simulação live **já não descreve** o caminho B2B v1 actual.
+
+Se a simulação live falhar, trata a resposta como análise estática/degradada. Nunca como garantia de segurança.
+
+`POST /api/v1/transactions/analyze` **não** corre simulação live e **não** consome quota de simulações. Faz decoding/calldata + contract intel.
+
+## B2C
+
+O catálogo `GET /api/plans` inclui `simulationLimit`: Free 5 · Basic 50 · Pro 200 · Premium 1 000 por mês.

@@ -1,0 +1,49 @@
+---
+title: "Solana Advisory"
+description: "Capacidade consultiva nativa Solana (SOL + SPL / Token-2022), separada das 18 redes EVM. Não anunciar como rede totalmente operacional."
+sidebarTitle: "Solana Advisory"
+---
+
+Solana é uma **família nativa separada**. Não é uma 19.ª rede EVM e não entra em `blockchainsSupported: 18`.
+
+A app B2C tem uma superfície consultiva em [app.nzochain.com/solana](https://app.nzochain.com/solana/).
+
+## O que o código implementa
+
+O backend inclui um motor Solana para:
+
+- scan de wallet (SOL + SPL Token + Token-2022)
+- análise de risco
+- inspecção de program security (metadata only; **não** é auditoria formal)
+- simulação nativa `simulateTransaction` (sem broadcast, sem Tenderly)
+- descoberta/revogação de delegates SPL — distinta de ERC-20
+
+Identificadores: `solana`, `solana-devnet`.
+
+## Estado de produção (verificar sempre)
+
+Em 2026-12-25, os endpoints públicos reportam:
+
+- `GET /api/solana/health` → `ok: false`, `error: rpc_not_configured`
+- `GET /api/solana/capabilities` → `rpc.configured: false` em mainnet e devnet
+- `GET /api/solana/monitoring/status` → `productionLiveEnabled: false`, RPC/WS não configurados
+
+Por isso a documentação oficial trata Solana como **Advisory / consultivo**, não como rede totalmente operacional.
+
+## O que Solana não é
+
+- Não usa `chainId` EVM
+- Não entra em `POST /api/v1/transactions/simulate` (esse endpoint rejeita Solana)
+- Não entra em Forensics B2C/B2B (4 redes core EVM)
+- Real-time Solana está gated (`SOLANA_REALTIME_ENABLED=false`)
+- Email B2C de alertas Solana está desactivado; canais previstos: Telegram + in-app, quando o monitoring for activado
+
+## Como verificar
+
+```bash
+curl -sS https://api.nzochain.com/api/solana/health
+curl -sS https://api.nzochain.com/api/solana/capabilities
+curl -sS https://api.nzochain.com/api/risk/networks
+```
+
+Se `rpc_not_configured`, não executes integrações Solana contra produção.

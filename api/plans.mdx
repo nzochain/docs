@@ -1,0 +1,34 @@
+---
+title: "GET /api/plans"
+description: "Catálogo público de planos B2C activos, incluindo limites de scan, contrato e simulação."
+sidebarTitle: "Plans"
+---
+
+Expõe os planos **B2C activos**. Não requer autenticação. Os planos B2B gerem-se no Developer Portal (sessão), não neste endpoint.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|---|---|---|
+| `GET` | `/api/plans` | Lista planos B2C activos |
+| `GET` | `/api/plans/:slug` | Um plano por `slug` (`free_b2c`, `basic_b2c`, `pro_b2c`, `premium_b2c`) |
+| `GET` | `/api/billing/plans` | Vista B2C com `priceMonthly` e `limits` |
+
+Base: `https://api.nzochain.com/api`
+
+## Campos
+
+`id`, `slug`, `name`, `type`, `active`, `price`, `periodDays`, `scanLimit`, `apiLimit`, `walletLimit`, `contractScanLimit`, `simulationLimit`, `features`, `createdAt`.
+
+## Valores de produção (2026-12-25)
+
+| slug | price | walletLimit | scanLimit | contractScanLimit | simulationLimit |
+|---|---|---|---|---|---|
+| `free_b2c` | 0 | 1 | 50 | 5 | 5 |
+| `basic_b2c` | 4.99 | 3 | 500 | 50 | 50 |
+| `pro_b2c` | 9.99 | 10 | 2000 | 200 | 200 |
+| `premium_b2c` | 19.99 | 50 | 10000 | 1000 | 1000 |
+
+```bash
+curl -sS https://api.nzochain.com/api/plans
+```

@@ -1,29 +1,23 @@
 ---
 title: "POST /api/bulk/scan — status"
-description: "Bulk scan is not a live production endpoint. Use POST /api/v1/wallets/risk for EVM wallets on the four supported networks."
+description: "Bulk scan não é um endpoint de produção. Usa POST /api/v1/wallets/risk por wallet."
 sidebarTitle: "Bulk Scan"
 ---
 
 <Warning>
-  **Not a live production endpoint.** There is no supported public bulk-scan API that accepts Solana or arbitrary multi-chain batches.
-  Prefer **[POST /api/v1/wallets/risk](/api/v1)** (one EVM wallet per call) on Ethereum, BNB Chain, Polygon, or Arbitrum.
-  Do **not** call legacy `/api/wallet/*` (HTTP 410 Gone).
+  **Não é um endpoint live de produção.** Não existe API pública suportada de bulk-scan.
+  Preferir **[POST /api/v1/wallets/risk](/api/v1)** (uma wallet por chamada) nas 18 redes EVM.
+  Não chames `/api/wallet/*` (HTTP 410 Gone).
 </Warning>
 
-## What to use instead
+## O que usar
 
 ```
 POST https://api.nzochain.com/api/v1/wallets/risk
-Header: X-API-Key: pk_live_...
+Header: X-API-Key: YOUR_API_KEY
 Body: { "wallet": "0x...", "network": "ethereum" }
 ```
 
-`network`: `ethereum` | `bnb` | `polygon` | `arbitrum` only.
+Para muitas wallets, chama o endpoint por morada, respeita [quotas](/api/overview) e faz cache no cliente.
 
-**Solana is not supported.** Do not submit Solana addresses to risk APIs.
-
-For many wallets, call `POST /api/v1/wallets/risk` per address (respect [rate limits and monthly quotas](/api/overview)) and cache results client-side.
-
-## Historical note
-
-Older drafts documented `POST /api/bulk/scan` with up to 1,000 addresses including Solana. That surface is **not** part of the current production contract. Treat any remaining `/api/bulk/scan` references as outdated.
+Rascunhos antigos documentavam `POST /api/bulk/scan` com até 1 000 moradas. Essa superfície **não** faz parte do contrato actual.

@@ -26,7 +26,7 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/simaodaniel23saymon-design/docs"
+      "github": "https://github.com/nzochain/docs"
     }
   },
   "navigation": {
@@ -50,7 +50,11 @@
               "features/risk-score",
               "features/wallet-monitoring",
               "features/contract-analysis",
-              "features/permission-revoke"
+              "features/token-approvals",
+              "features/permission-revoke",
+              "features/transaction-simulation",
+              "features/forensic-analysis",
+              "features/solana-advisory"
             ]
           },
           {
@@ -69,7 +73,7 @@
           },
           {
             "group": "FAQ",
-            "pages": ["faq"]
+            "pages": ["faq", "troubleshooting"]
           }
         ]
       },
@@ -81,13 +85,14 @@
             "group": "Overview",
             "pages": [
               "api/overview",
+              "api/plans",
               "api/authentication",
               "api/errors"
             ]
           },
           {
             "group": "API v1",
-            "pages": ["api/v1", "api/webhooks"]
+            "pages": ["api/v1", "api/forensics", "api/webhooks"]
           },
           {
             "group": "Legacy / retired",

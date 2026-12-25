@@ -16,54 +16,59 @@ Todas as rotas abaixo são relativas a este prefixo. **Não** uses `https://api.
 
 | Camada | Prefix | Uso |
 |---|---|---|
-| **API v1 Firewall** (recomendada para produtos novos) | `/v1/...` | Contrato estável: `decision`, `riskLevel`, `reasons` |
-| Legado | `/risk/scan`, simulação, etc. | Continua a existir; a app B2C e integrações antigas usam-no |
+| **API v1 Firewall** (recomendada) | `/v1/...` | Contrato estável: `decision`, `riskLevel`, `reasons` |
+| Legado | `/risk/scan`, etc. | App B2C e integrações antigas |
 
-Começa por [API v1](/api/v1) e o [Quickstart REST](/quickstart). Autenticação: [X-API-Key](/api/authentication).
+Começa por [API v1](/api/v1) e o [Quickstart](/quickstart). Auth: [X-API-Key](/api/authentication).
 
-**Sem SDK oficial:** não existe pacote npm `@nzochain/sdk` publicado. Integra com HTTP (`curl` / `fetch`).
+**Sem SDK oficial.** Integra com HTTP (`curl` / `fetch`).
 
 ## Redes
 
-Endpoints de risco cobrem **quatro** redes EVM: Ethereum, BNB Chain, Polygon, Arbitrum. **Solana não é suportada.**
+- Wallet scan v1: 18 redes EVM + identificadores Solana no DTO unificado. Solana em produção está condicionado a RPC configurado (hoje `rpc_not_configured`).
+- Contract/token: 18 EVM
+- Simulate: 18 EVM; Solana rejeitada
+- Forensics: 4 core EVM
 
-## Rate limits e quotas (live)
+Ver [Redes](/networks/overview).
 
-A API aplica, em produção:
+## Endpoints públicos úteis (sem API key)
+
+| Método | Path | Uso |
+|---|---|---|
+| `GET` | `/stats/public` | Contadores; `blockchainsSupported: 18` |
+| `GET` | `/risk/networks` | Matriz de redes e capacidades |
+| `GET` | `/risk/monitoring-cadence` | 4h heurística / 6h re-scan |
+| `GET` | `/plans` | Catálogo B2C |
+| `GET` | `/solana/health` | Estado RPC Solana |
+| `GET` | `/solana/capabilities` | Matriz Solana Advisory |
+
+## Rate limits e quotas
 
 | Camada | O que faz |
 |---|---|
-| **Global** | Throttling Nest / middleware por IP e carga |
-| **Per-path** | Caps específicos (ex.: scan, login, forensic) |
-| **Per-key** | Free: **hard cap** (`429 RATE_LIMIT`). Pagos: **overage faturado** até **3×** a quota, depois `429 HARD_CEILING`. |
+| Global | Throttling por IP e carga |
+| Per-path | Caps específicos |
+| Per-key | Quota mensal no limite contratado → `429 RATE_LIMIT` |
 
-Alertas 80%/100% ao dono da key; admin Telegram na 1.ª entrada em overage.  
-Quotas de **simulação** bloqueiam com `403 SIMULATION_QUOTA`. Ver [erros](/api/errors).
+Simulações: `403 SIMULATION_QUOTA`. Um 429 **não** expira a API Key.
 
 ## Planos e volume
 
-| Plano | Calls / mês | Firewall | Simulate / mês | Threats | Overage / call |
-|---|---|---|---|---|---|
-| Free | 1 000 | Não | 0 | Não | **Hard cap** (sem overage pago; `429 RATE_LIMIT`) |
-| Starter | 25 000 | Sim | 100 | Não | $0.004 (até 3×; depois `HARD_CEILING`) |
-| Growth | 100 000 | Sim | 2 000 | Standard | $0.002 (até 3×; depois `HARD_CEILING`) |
-| Business | 500 000 | Sim | 10 000 | Completo | $0.001 (até 3×; depois `HARD_CEILING`) |
-| Enterprise | Contrato (pilot-grade) | Sim | Contrato | Completo | Contrato |
-
-## Simulação
-
-Simulação **live** exige Tenderly configurado. Sem Tenderly (ou se a chamada live falhar), a resposta é análise **estática / degradada**.
+| Plano | Calls / mês | Firewall | Simulate / mês | Threats |
+|---|---|---|---|---|
+| Free | 4 000 | Não | 0 | Não |
+| Starter | 100 000 | Sim | 1 000 | Não |
+| Growth | 300 000 | Sim | 5 000 | Standard |
+| Business | 1 000 000 | Sim | 25 000 | Completo |
+| Enterprise | Negociado | Sim | Negociado | Completo |
 
 ## Webhooks
 
-Evento live: **`revocation.completed` apenas**. Outros eventos estão em roadmap. Ver [Webhooks](/api/webhooks).
+Evento live: **`revocation.completed` apenas**. Ver [Webhooks](/api/webhooks).
 
 ## Envelope JSON
-
-Respostas de sucesso (interceptor):
 
 ```json
 { "success": true, "data": { } }
 ```
-
-`data` na v1 inclui tipicamente `riskScore`, `riskLevel`, `decision`, `reasons`.

@@ -1,51 +1,43 @@
 ---
-title: "Supported Wallets and Connection Methods"
-description: "Connect MetaMask, WalletConnect, Trust Wallet, or Coinbase Wallet to NZOChain for EVM scan protection on four networks. Solana is not supported."
+title: "Wallets suportadas e métodos de ligação"
+description: "Liga MetaMask, WalletConnect e outras wallets EVM à NZOChain nas 18 redes de scan. Solana usa conectores próprios na superfície Advisory."
 sidebarTitle: "Wallet Integrations"
 ---
 
-NZOChain integrates with widely used Web3 wallets so you can activate threat protection without changing how you transact. Your existing wallet stays in place — NZOChain connects alongside it to scan your activity and alert you when risk signals appear.
+A NZOChain liga-se à wallet que já usas. A wallet permanece no teu dispositivo. A NZOChain lê a morada pública para scan e pede-te para assinar apenas as acções on-chain que iniciares (por exemplo, revogação).
 
-## Supported wallets
+## Wallets EVM
 
-| Wallet | Type | Chains (scan product) | Connection |
-|--------|------|--------|----------|
-| MetaMask | Browser extension | EVM (4 networks) | Direct |
-| WalletConnect | Protocol | EVM via WC | QR / deep link |
-| Trust Wallet | Mobile | EVM via WC | WalletConnect |
-| Coinbase Wallet | Browser / mobile | EVM via WC | WalletConnect |
+| Wallet | Tipo | Redes | Ligação |
+|---|---|---|---|
+| MetaMask | Extensão | 18 EVM | Directa |
+| WalletConnect | Protocolo | 18 EVM via WC | QR / deep link |
+| Trust Wallet | Mobile | 18 EVM via WC | WalletConnect |
+| Coinbase Wallet | Browser / mobile | 18 EVM via WC | WalletConnect |
 
-**Solana is not supported.** Phantom / Solana do **not** enter the current scan product for the 4 EVM chains. If the UI lists Phantom, treat it as a connector only — not Solana coverage in the engine.
+A app também pode listar outros conectores WalletConnect. A cobertura de scan segue as 18 redes EVM, não o número de conectores.
 
-MetaMask uses a direct browser extension connection. WalletConnect-based wallets (Trust Wallet, Coinbase Wallet) connect via QR code or deep link. After connection, NZOChain runs on-demand scans and optional **6-hour** scheduled monitoring — not mempool interception at signing time.
+## Solana
 
-## How to connect your wallet
+Phantom, Solflare e Backpack pertencem à superfície **Solana Advisory** (`/solana` na app). Não entram no scan EVM. Ver [Solana Advisory](/features/solana-advisory).
+
+## Como ligar
 
 <Steps>
-  <Step title="Open the NZOChain dashboard">
-    Go to your NZOChain dashboard and click **Connect Wallet** in the top navigation bar.
+  <Step title="Abre a app">
+    Vai a [app.nzochain.com](https://app.nzochain.com) e escolhe **Connect Wallet**.
   </Step>
-  <Step title="Select your wallet">
-    Choose your wallet from the list of supported providers. If you use a mobile wallet, select WalletConnect to generate a QR code.
+  <Step title="Selecciona a wallet">
+    Extensão no browser, ou WalletConnect para mobile.
   </Step>
-  <Step title="Approve the read-only connection">
-    Your wallet will prompt you to approve the connection. NZOChain only requests read access — no signing permission is requested or required for connection.
+  <Step title="Assina a mensagem de posse">
+    A assinatura prova controlo da morada. **Não move fundos.**
   </Step>
-  <Step title="Scan starts">
-    Once connected, NZOChain scans your wallet's activity, approvals, and contract interactions on the four supported EVM networks. Your RiskScore™ loads after the scan completes.
+  <Step title="Corre o scan">
+    Escolhe a rede EVM e analisa aprovações, contratos e risco.
   </Step>
 </Steps>
 
-## Privacy and read-only access
-
-NZOChain's connection to your wallet is strictly read-only. When you connect, NZOChain reads your on-chain history, active approvals, and contract interactions — it never requests the ability to sign transactions, move funds, or access your private key or seed phrase.
-
-Your private key and seed phrase never leave your wallet. NZOChain does not store them, request them, or have any mechanism to access them. If any service claiming to be NZOChain asks for your seed phrase, do not provide it.
-
 <Warning>
-  NZOChain will never ask you to enter your seed phrase or sign a transaction during the connection process. Any prompt requesting this is a phishing attempt — disconnect immediately and report it.
+A NZOChain nunca pede seed phrase nem chave privada. Recusa qualquer pedido desse tipo.
 </Warning>
-
-<Note>
-  Use on-demand scan or opt-in 6h monitoring to refresh risk signals. NZOChain does not provide continuous real-time / mempool blocking at the signing moment.
-</Note>

@@ -1,0 +1,32 @@
+---
+title: "Aprovações de tokens e permissões perigosas"
+description: "Como a NZOChain descobre aprovações ERC-20/721/1155 e Permit2, assinala allowances ilimitadas e prepara a revogação."
+sidebarTitle: "Token Approvals"
+---
+
+Uma aprovação autoriza um contrato (spender) a mover tokens da tua wallet. Muitas aprovações DeFi são **ilimitadas** e permanecem activas até as revogares. Se o spender for comprometido, os tokens podem sair **sem nova assinatura**.
+
+## O que a NZOChain faz
+
+1. Descobre aprovações activas na rede seleccionada (janela histórica limitada; ver [Redes](/networks/overview)).
+2. Assinala allowances ilimitadas, spenders desconhecidos e matches de risco.
+3. Mostra o detalhe: token, spender, montante, rede.
+4. Constrói a transacção de revogação para **tu** confirmares.
+
+## Tipos de permissão EVM
+
+| Tipo | Risco típico |
+|---|---|
+| ERC-20 `approve` ilimitado | Alto — o spender pode mover o saldo actual e futuro |
+| ERC-20 com tecto | Rever se o tecto é grande ou o spender é desconhecido |
+| ERC-721 / ERC-1155 `setApprovalForAll` | Alto — o operador pode mover a colecção |
+| Permit2 AllowanceTransfer | Revogável on-chain no fluxo actual, excepto excepções de rede (ex. zkSync) |
+| Permit2 SignatureTransfer | Off-chain — **não** coberto pelo fluxo de revogação on-chain |
+
+## API
+
+O scan de wallet v1 pode devolver `permissions` no contrato Firewall. O scan legado `POST /api/risk/scan` também lista permissões para a app B2C.
+
+Solana **não** usa este modelo. Delegates SPL / Token-2022 pertencem à [Solana Advisory](/features/solana-advisory).
+
+Próximo passo: [Revogação](/features/permission-revoke).

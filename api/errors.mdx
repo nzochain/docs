@@ -1,10 +1,10 @@
 ---
 title: "Erros da API"
-description: "401 de chave, 403 de plano/simulação, 429 RATE_LIMIT (Free hard cap) e 429 HARD_CEILING (pagos)."
+description: "401 de chave, 403 de plano/simulação e 429 RATE_LIMIT na quota contratada."
 sidebarTitle: "Errors"
 ---
 
-O filtro HTTP devolve JSON com `success: false` e, quando existe, um `code` em `SCREAMING_SNAKE`.
+O filtro HTTP devolve JSON com `success: false`.
 
 ## Auth
 
@@ -12,42 +12,37 @@ O filtro HTTP devolve JSON com `success: false` e, quando existe, um `code` em `
 |---|---|
 | 401 | `X-API-Key` ausente, inválida ou revogada |
 
+Exemplo real de produção sem header:
+
+```json
+{ "success": false, "error": "X-API-Key header ausente", "code": "Unauthorized" }
+```
+
 ## Plano e quotas (v1)
 
 | HTTP | `code` | Quando |
 |---|---|---|
-| 403 | `SCOPE_REQUIRED` | A key não tem o scope exigido (ex. `wallet.scan`). Corpo pode incluir `required`. |
-| 403 | `PLAN_UPGRADE_REQUIRED` | Feature (Firewall analyze/simulate ou threats) acima do plano. Corpo inclui `feature` e `upgradeUrl`. |
-| 403 | `SIMULATION_QUOTA` | Quota mensal de `simulate` esgotada. Corpo inclui `used` e `quota`. |
-
-Exemplo:
-
-```json
-{
-  "success": false,
-  "statusCode": 403,
-  "code": "PLAN_UPGRADE_REQUIRED",
-  "message": "This API v1 feature requires a higher B2B plan.",
-  "upgradeUrl": "/pricing"
-}
-```
+| 403 | `SCOPE_REQUIRED` | Falta o scope. Corpo pode incluir `required`. |
+| 403 | `PLAN_UPGRADE_REQUIRED` | Feature acima do plano. Corpo inclui `feature` e `upgradeUrl`. |
+| 403 | `SIMULATION_QUOTA` | Quota mensal de `simulate` esgotada. |
 
 ## Volume de API calls
 
 | Plano | Comportamento |
 |---|---|
-| **Free** | **Hard cap.** Ao ultrapassar a quota mensal → **`429 RATE_LIMIT`** (`limit`, `used`, `resetAt`). Sem overage pago. |
-| **Starter / Growth / Business** | Overage **faturado** até **3×** a quota (pedido continua). Acima do teto → **`429 HARD_CEILING`** (`limit`, `used`, `resetAt`, `upgradeUrl`). |
-| **Enterprise** | Custom / ilimitado sob contrato (pilot-grade). |
+| Free / Starter / Growth / Business | Quota contratada → **`429 RATE_LIMIT`** (`limit`, `used`, `resetAt`) |
+| Enterprise | Limites negociados; sem quota configurada = fail-closed |
 
-Não digas que “calls extra nunca bloqueiam” — isso era incorrecto para Free e para o teto 3× dos planos pagos.
+`resetAt` aponta para o início do próximo mês UTC.
+
+**Quota ≠ expiração da key.**
 
 ## Outros
 
 | HTTP | Uso típico |
 |---|---|
-| 400 | Body inválido (morada, network, calldata) |
-| 429 | Também rate limit de infra / per-key (além das quotas mensais acima) |
-| 500 | Falha interna; mensagem ao cliente é genérica em produção |
+| 400 | Body inválido (JSON, morada, network, calldata) |
+| 429 | Rate limit de infra / per-key |
+| 500 | Falha interna; mensagem genérica em produção |
 
-Stats públicos (`GET /api/stats/public`) **não** exigem API key.
+Endpoints públicos (`GET /api/stats/public`, `GET /api/plans`, `GET /api/risk/networks`) não exigem API key.

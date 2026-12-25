@@ -1,28 +1,95 @@
 ---
 title: "Redes suportadas"
-description: "Scan e revogação na NZOChain cobrem quatro chains EVM. Solana não é suportada."
+description: "18 redes EVM para RPC, scans, contratos e revogação; 4 mainnets no âmbito de Real-Time Monitoring; Solana Advisory como capacidade consultiva separada."
 sidebarTitle: "Blockchains"
 ---
 
-O motor de **scan de wallet**, **análise de contrato** e **revogação** usa esta lista (código: `SUPPORTED_SCAN_NETWORKS`):
+A NZOChain distingue três famílias de capacidade. **Não as some.**
 
-| Chain | Tipo | Status no produto |
+1. **18 redes EVM** — RPC, wallet scan, análise de contratos/tokens e revogação EVM.
+2. **4 mainnets de Real-Time Monitoring** — Ethereum, BNB Chain, Polygon, Base. Âmbito de produto; em produção o estado operacional reportado é `NOT_VERIFIED`.
+3. **Solana Advisory** — motor nativo consultivo (SOL + SPL / Token-2022). Não é EVM e **não** entra no contador público de 18 blockchains.
+
+Fonte pública: `GET https://api.nzochain.com/api/risk/networks` e `GET https://api.nzochain.com/api/stats/public`.
+
+## 18 redes EVM
+
+| Rede | API `network` | Chain ID |
 |---|---|---|
-| Ethereum | EVM | Suportada |
-| BNB Chain | EVM | Suportada |
-| Polygon | EVM | Suportada |
-| Arbitrum | EVM L2 | Suportada |
+| Ethereum | `ethereum` | 1 |
+| BNB Chain | `bnb` | 56 |
+| Polygon | `polygon` | 137 |
+| Arbitrum | `arbitrum` | 42161 |
+| Base | `base` | 8453 |
+| Optimism | `optimism` | 10 |
+| Avalanche | `avalanche` | 43114 |
+| Unichain | `unichain` | 130 |
+| Gnosis | `gnosis` | 100 |
+| Linea | `linea` | 59144 |
+| zkSync Era | `zksync` | 324 |
+| Scroll | `scroll` | 534352 |
+| Mantle | `mantle` | 5000 |
+| Sonic | `sonic` | 146 |
+| Celo | `celo` | 42220 |
+| Sei EVM | `sei` | 1329 |
+| Berachain | `berachain` | 80094 |
+| Cronos | `cronos` | 25 |
 
-São **4** redes EVM. O endpoint público `blockchainsSupported` devolve `4`.
+As **4 redes core** (`ethereum`, `bnb`, `polygon`, `arbitrum`) são o conjunto histórico com cobertura mais profunda (incluindo Forensics). As restantes 14 redes estão no catálogo operacional de scan/contratos/revogação, com cobertura **heterogénea** de GoPlus, explorer e simulação.
 
-**Solana não é suportada.** Base e outras chains também **não** fazem parte do scan actual. A landing e a app não devem prometer 30+ blockchains.
+## Capacidades por família
 
-## Como funciona o multi-chain
+| Capacidade | 4 core EVM | Restantes 14 EVM | Solana Advisory |
+|---|---|---|---|
+| Wallet scan | Sim | Sim | Consultivo; RPC de produção actualmente `rpc_not_configured` |
+| Contract / token analysis | Sim | Sim (sinais nativos + explorer/GoPlus quando suportado) | Program security nativo, metadata only |
+| Approvals / revoke EVM | Sim (overall PARTIAL) | Sim (overall PARTIAL) | Não usa o caminho ERC-20 |
+| Transaction analyze (`chainId`) | Sim | Sim | Rejeitado no endpoint EVM |
+| Transaction simulate EVM | Sim, Starter+ | Heterogéneo (`eth_simulateV1` ou fallback `eth_call`) | Endpoint EVM rejeita Solana |
+| Forensics | Sim (~90 dias) | Não | Não |
+| Real-Time Monitoring | Ethereum, BNB, Polygon; Arbitrum **deferred** | Base no âmbito de prioridade; outras deferred/unsupported/future | Gated; `productionLiveEnabled: false` |
 
-A mesma morada `0x…` pode ter risco diferente em cada rede (aprovações e contratos são por chain). O scan agrega o que conseguir verificar; se uma RPC falhar, a UI explica que **essa** rede não foi verificada — não esconde as outras.
+## Limitações honestas de revogação EVM
+
+`GET /api/risk/networks` classifica `overallRevocationCapability` como **PARTIAL** nas 18 redes EVM:
+
+- Descoberta histórica limitada a cerca de 365 dias de transacções outbound do owner.
+- Permit2 SignatureTransfer (off-chain) não é revogado por este fluxo.
+- zkSync Era não usa o endereço canónico Permit2 `0x0000…8BA3`.
+- Cronos usa RPC público; `eth_simulateV1` e GoPlus approval security não estão disponíveis.
+
+A revogação só produz efeito depois da confirmação on-chain. A NZOChain nunca assina por ti.
+
+## Real-Time Monitoring (4 mainnets)
+
+Política pública (`realtimeMonitoringPolicy`):
+
+| Campo | Valor |
+|---|---|
+| `initialPriorityMainnets` | `ethereum`, `bnb`, `polygon`, `base` |
+| `testOnlyNetworks` | `ETH_SEPOLIA` |
+| `deferredMainnets` | `arbitrum`, `optimism`, `avalanche`, `gnosis` |
+| `operationalStatus` | `NOT_VERIFIED` |
+| `scheduledRescanDistinctFromRealtime` | `true` |
+
+Não descrever Real-Time Monitoring como activo em produção. O re-scan agendado de 6h é um produto **diferente**.
+
+## Solana Advisory
+
+- Identificadores: `solana` (mainnet) e `solana-devnet`.
+- Endereços Base58. Permissões: delegates SPL / Token-2022, não ERC-20.
+- Endpoints públicos de estado: `GET /api/solana/capabilities`, `GET /api/solana/health`, `GET /api/solana/monitoring/status`.
+- Em 2026-12-25, produção reporta RPC **não configurado** e health `ok: false` / `rpc_not_configured`.
+- Real-time Solana: `SOLANA_REALTIME_ENABLED=false`, `productionLiveEnabled: false`.
+
+Ver [Solana Advisory](/features/solana-advisory). Não anunciar Solana como rede totalmente operacional.
+
+## Multi-chain
+
+A mesma morada `0x…` pode ter risco diferente em cada rede. Se uma RPC falhar, a UI/API deve sinalizar qualidade parcial (`dataQuality`) — uma análise incompleta **não** é garantia de segurança.
 
 ## Wallets
 
-Liga via o conector da app (MetaMask, WalletConnect, etc.). A NZOChain lê a **morada pública**. Transacções de revogação ou outras acções on-chain são assinadas **por ti**.
+Liga via o conector da app (MetaMask, WalletConnect, etc.). A NZOChain lê a morada pública. Transacções de revogação são assinadas por ti.
 
 Ver [integrações de wallet](/networks/wallet-integrations).

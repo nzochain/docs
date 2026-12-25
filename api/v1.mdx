@@ -1,6 +1,6 @@
 ---
 title: "API v1 — Transaction Firewall"
-description: "Contrato B2B REST: wallets, contratos, analyze, simulate e threats. Auth X-API-Key, scopes e gating por plano."
+description: "Contrato B2B REST: wallets, contratos, tokens, analyze, simulate, threats e forensics. Auth X-API-Key, scopes e gating por plano."
 sidebarTitle: "API v1"
 ---
 
@@ -9,7 +9,7 @@ Auth: header **`X-API-Key`**
 Query opcional: `lang=pt` ou `lang=en`
 
 <Note>
-  Integração actual = **REST**. Não existe SDK oficial publicado (`@nzochain/sdk` / `NzochainClient`). Exemplos: [Quickstart](/quickstart).
+  Integração actual = **REST**. Não existe SDK oficial publicado. Exemplos: [Quickstart](/quickstart).
 </Note>
 
 A v1 é **aditiva** face ao `/api` legado. Produtos novos devem usar v1.
@@ -20,11 +20,16 @@ A v1 é **aditiva** face ao `/api` legado. Produtos novos devem usar v1.
 |---|---|---|---|
 | `POST` | `/v1/wallets/risk` | `wallet.scan` | Free |
 | `POST` | `/v1/contracts/risk` | `contract.scan` | Free |
+| `POST` | `/v1/contracts/token` | `contract.scan` | Free |
 | `POST` | `/v1/transactions/analyze` | `transaction.analyze` | **Starter** |
 | `POST` | `/v1/transactions/simulate` | `transaction.analyze` | **Starter** + quota mensal |
 | `POST` | `/v1/threats/check` | `threat.check` | **Growth** |
+| `POST` | `/v1/forensics/investigations` | `forensic.investigate` (opt-in) | **Starter** |
+| `GET` | `/v1/forensics/investigations/:id` | `forensic.investigate` | **Starter** |
 
-Scope em falta → **403** `{ "error": "SCOPE_REQUIRED", "required": "…" }`.  
+See [Wallet Forensics API](/api/forensics).
+
+Scope em falta → **403** `SCOPE_REQUIRED`.  
 Feature fora do plano → **403** `PLAN_UPGRADE_REQUIRED`.
 
 ### Wallet risk
@@ -33,15 +38,26 @@ Feature fora do plano → **403** `PLAN_UPGRADE_REQUIRED`.
 { "wallet": "0x...", "network": "ethereum" }
 ```
 
-`network`: `ethereum` | `bnb` | `polygon` | `arbitrum`.
+`network` EVM (18): `ethereum`, `bnb`, `polygon`, `arbitrum`, `base`, `optimism`, `avalanche`, `unichain`, `gnosis`, `linea`, `zksync`, `scroll`, `mantle`, `sonic`, `celo`, `sei`, `berachain`, `cronos`.
 
-Opcionais (DTO partilhado): `forceRefresh`, `includeBlocked`, `requesterWallet`.
+O DTO unificado também aceita `solana` e `solana-devnet`. Em produção o RPC Solana reporta `rpc_not_configured` — não uses Solana como integração operacional. Ver [Solana Advisory](/features/solana-advisory).
+
+Opcionais: `forceRefresh`, `includeBlocked`, `requesterWallet`.  
+Header opcional: `Idempotency-Key`.
 
 ### Contract risk
 
 ```json
 { "address": "0x...", "network": "ethereum" }
 ```
+
+### Token security
+
+```json
+{ "address": "0x...", "network": "polygon" }
+```
+
+`POST /v1/contracts/token` — análise dedicada de Token Security nas 18 redes EVM.
 
 ### Analyze transaction
 
@@ -55,6 +71,8 @@ Opcionais (DTO partilhado): `forceRefresh`, `includeBlocked`, `requesterWallet`.
 }
 ```
 
+`chainId` deve ser um dos 18 chain IDs EVM. Solana é rejeitada. Este endpoint **não** corre simulação live.
+
 ### Simulate
 
 ```json
@@ -65,9 +83,7 @@ Opcionais (DTO partilhado): `forceRefresh`, `includeBlocked`, `requesterWallet`.
 }
 ```
 
-Simulação **live** exige **Tenderly**. Sem Tenderly (ou se a chamada live falhar), a API devolve análise **estática / degradada**.
-
-Quotas mensais de simulate: Free 0 · Starter 100 · Growth 2 000 · Business 10 000 · Enterprise por contrato (pilot-grade). Esgotada → **403 `SIMULATION_QUOTA`**.
+Simulação EVM não-broadcast (`eth_simulateV1` ou fallback `eth_call`). Quotas: Free 0 · Starter 1 000 · Growth 5 000 · Business 25 000 · Enterprise negociado. Esgotada → **403 `SIMULATION_QUOTA`**.
 
 ### Threats
 
@@ -77,8 +93,6 @@ Quotas mensais de simulate: Free 0 · Starter 100 · Growth 2 000 · Business 
 
 ## Contrato da resposta
 
-Envelope típico:
-
 ```json
 {
   "success": true,
@@ -87,7 +101,8 @@ Envelope típico:
     "riskLevel": "SAFE | CAUTION | HIGH | CRITICAL",
     "decision": "ALLOW | REVIEW | BLOCK",
     "reasons": ["frases humanas"],
-    "meta": {}
+    "meta": {},
+    "permissions": []
   }
 }
 ```
@@ -100,14 +115,14 @@ Mapeamento típico: CRITICAL/HIGH → `BLOCK` · CAUTION → `REVIEW` · SAFE �
 curl -X POST "https://api.nzochain.com/api/v1/wallets/risk?lang=en" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_API_KEY" \
-  -d '{"wallet":"0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234","network":"ethereum"}'
+  -d '{"wallet":"0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234","network":"base"}'
 ```
 
 ```bash
-curl -X POST "https://api.nzochain.com/api/v1/transactions/analyze?lang=en" \
+curl -X POST "https://api.nzochain.com/api/v1/contracts/risk?lang=en" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_API_KEY" \
-  -d '{"chainId":1,"wallet":"0x...","to":"0x...","calldata":"0x...","value":"0"}'
+  -d '{"address":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","network":"ethereum"}'
 ```
 
 ## JavaScript `fetch`
@@ -129,7 +144,6 @@ const { success, data } = await res.json();
 
 ## Quotas de volume
 
-- **Free:** hard cap → `429 RATE_LIMIT`
-- **Pagos:** overage faturado até **3×** a quota; depois `429 HARD_CEILING`
+Todos os planos de catálogo aplicam a quota contratada → `429 RATE_LIMIT`. Sem overage automático de 3×.
 
 Ver [Overview](/api/overview) e [Erros](/api/errors). Planos: [B2B](/pricing/enterprise).

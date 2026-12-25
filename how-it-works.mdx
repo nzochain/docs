@@ -1,90 +1,70 @@
 ---
-title: "How NZOChain Detects Web3 Threats"
-description: "Understand NZOChain's analysis pipeline: how it scans approvals, contracts, and wallet connections to generate your RiskScore — on four EVM networks."
+title: "Como a NZOChain detecta ameaças Web3"
+description: "Pipeline de análise: aprovações, contratos e ligações de wallet para gerar o RiskScore nas 18 redes EVM."
 sidebarTitle: "How It Works"
 ---
 
-When you connect a wallet to NZOChain, the platform runs a detection pipeline over your on-chain activity. You can also enable **opt-in scheduled monitoring** (re-scan every 6 hours). Understanding how that pipeline works helps you interpret your RiskScore, know what to act on, and treat alerts as advisory triage — not definitive forensic proof.
+Quando ligas uma wallet à NZOChain, a plataforma corre um pipeline de detecção sobre actividade on-chain pública. Podes também activar **re-scan agendado opt-in** (a cada 6 horas). O RiskScore é triagem advisory — não prova forense definitiva.
 
 <Info>
-  NZOChain is entirely read-only with respect to funds. It never holds private keys. Revokes and other on-chain actions are signed **by you** in your wallet. Scan coverage is **four EVM chains** — see [Networks](/networks/overview). Solana is **not supported**.
+  A NZOChain é read-only relativamente aos fundos. Nunca detém chaves privadas. Revogações e outras acções on-chain são assinadas **por ti**. Cobertura de scan: **18 redes EVM**. Solana é consultivo e separado. Ver [Redes](/networks/overview).
 </Info>
 
-## The detection pipeline
+## Pipeline de detecção
 
-When NZOChain receives a wallet address — from a new connection, an on-demand scan, or a scheduled monitor tick — the same four-stage pipeline runs.
+Quando a NZOChain recebe uma morada — ligação nova, scan on-demand ou tick de monitorização agendada — o mesmo pipeline corre na rede pedida.
 
 <Steps>
-  <Step title="Connect: ingest wallet data">
-    NZOChain fetches the on-chain record for your wallet address: approvals, contract interactions and balances on the **four supported EVM networks**.
-
-    No off-chain data, private keys, or browser state is accessed. Everything NZOChain reads is publicly available on the blockchain.
+  <Step title="Ingestão">
+    A NZOChain lê o registo on-chain público da wallet: aprovações, interacções com contratos e saldos na rede seleccionada. Não acede a chaves privadas nem ao estado do browser.
   </Step>
+  <Step title="Análise">
+    Os dados passam por um **motor de regras** e sinais multi-fonte (incluindo GoPlus quando a rede o suporta, denylists públicas e triagem proprietária):
 
-  <Step title="Analyze: run threat detection checks">
-    The ingested data passes through NZOChain's **rules engine** and multi-source signals (including GoPlus, public denylists, and proprietary triage). Four categories run in parallel:
+    **Aprovações de tokens** — montante (incluindo allowances ilimitadas), idade, legitimidade do spender e se a permissão ainda é necessária.
 
-    **Token approval analysis** — Each active approval is evaluated for the approved amount (flagging unlimited/infinite approvals), the age of the approval, whether the approved contract has been flagged as malicious, and whether the approval is still necessary given your recent activity.
+    **Contratos** — padrões de honeypot, mint oculto, proxy upgradeable, ownership e verificação.
 
-    **Smart contract bytecode analysis** — NZOChain inspects contracts your wallet has interacted with for known patterns: honeypot logic, hidden transfer functions, self-destruct conditions, and ownership back doors. Contracts that haven't been verified or audited are flagged for additional scrutiny.
+    **Phishing / denylist** — moradas e domínios conhecidos.
 
-    **Phishing signature matching** — Connection history and incoming transaction sources are cross-referenced against denylists and known phishing / drainer addresses from multiple sources.
-
-    **Wallet connection pattern analysis** — Unusual connection events — such as connecting to an unknown dApp, or to a site that spoofs a known protocol — are flagged with heuristic pattern matching.
+    **Padrões de ligação** — dApps desconhecidas ou clones de protocolos.
   </Step>
-
-  <Step title="Score: calculate your RiskScore™">
-    Each threat signal carries a weighted severity value. NZOChain's scoring model aggregates these signals — accounting for signal type, recency, active vs. historical exposure, and cross-chain risk — into a single RiskScore™ between 0 and 100.
-
-    The model is a **deterministic rules / heuristics engine** enriched with multi-source intel — not AI-powered or fully proprietary ML. A wallet with one low-severity warning from six months ago scores differently from one with three active infinite approvals to unverified contracts.
+  <Step title="RiskScore™">
+    Os sinais são agregados numa pontuação 0–100. O modelo é heurístico/determinístico — **não** é um sistema de IA/ML treinado.
   </Step>
-
-  <Step title="Act: surface findings and enable remediation">
-    Your RiskScore and the full breakdown of findings appear in your dashboard after the pipeline completes. For each flagged item, NZOChain shows you the risk type, severity, affected contract or address, and a recommended action.
-
-    Where remediation is possible — revoking an approval, for example — NZOChain provides an action that constructs the necessary transaction and sends it to your wallet for your confirmation. You remain in control of every on-chain action.
+  <Step title="Acção">
+    O dashboard mostra o risco, o detalhe e a acção recomendada. Quando a remediação é possível, a NZOChain constrói a transacção e envia-a à tua wallet para confirmação.
   </Step>
 </Steps>
 
-## RiskScore™ levels
+## Níveis de RiskScore™
 
-Your RiskScore maps to one of four statuses. The thresholds are calibrated so that a Warning is genuinely worth reviewing, and a Critical is a situation that warrants immediate action. Scores are **advisory**.
-
-| Score | Status | Description |
+| Score | Estado | Descrição |
 |---|---|---|
-| 0–30 | **Safe** | No significant threats detected. Your approvals and contract interactions appear clean. Continue monitoring. |
-| 31–60 | **Warning** | Some risk signals found — typically older approvals to contracts with limited audit history, or minor phishing flags. Review the findings and revoke anything you no longer use. |
-| 61–85 | **High Risk** | Multiple active threats detected. At least one approval or contract interaction carries significant risk. Revoke the flagged permissions as soon as possible. |
-| 86–100 | **Critical** | Severe exposure. One or more findings indicate elevated threat to your assets — such as an infinite approval to a known malicious contract. Take action immediately. |
+| 0–30 | **Safe** | Sem ameaças significativas detectadas. |
+| 31–60 | **Warning** | Sinais que merecem revisão. |
+| 61–85 | **High Risk** | Aprovações ou contratos com risco significativo. |
+| 86–100 | **Critical** | Exposição grave — agir de imediato. |
 
-## What NZOChain analyzes
+Na API v1 o mapeamento típico é: CRITICAL/HIGH → `BLOCK` · CAUTION → `REVIEW` · SAFE → `ALLOW`.
 
-| Data type | What is checked |
-|---|---|
-| Token approvals | Approved amount, contract legitimacy, approval age, necessity |
-| Smart contract bytecode | Honeypot patterns, hidden transfer logic, unverified contracts |
-| Phishing signatures | Known phishing addresses, fake dApp domains, drainer wallets |
-| Wallet connection events | Unusual sources, spoofed protocols, suspicious connection timing |
-| Transaction history | Interactions with flagged addresses, historical exposure |
+## Simulação
 
-## Simulation
+`POST /api/v1/transactions/simulate` (Starter+) usa simulação nativa EVM (`eth_simulateV1` nas redes verificadas, com fallback `eth_call` nas redes sem esse método). Solana é rejeitada neste endpoint. Se a simulação live não estiver disponível, a resposta deve ser lida como análise estática/degradada — nunca como garantia.
 
-Live transaction simulation requires **Tenderly** to be configured. If Tenderly is unavailable or not configured, the API returns **static / degraded** analysis instead of a live simulation result.
+## Forensics
 
-## Forensic analysis
+Timelines de drain/forensics são **heurísticas e advisory**, com janela pública de cerca de 90 dias nas **4 redes core EVM** (`ethereum`, `bnb`, `polygon`, `arbitrum`). Não são prova legal.
 
-Drain / forensic timelines are **heuristic and advisory**. They help triage what may have happened — they are **never** definitive legal or forensic proof.
+## Multi-chain
 
-## Multi-chain approach
+A mesma morada `0x…` pode ter risco diferente em cada rede. O RiskScore global reflecte a rede de maior risco. Se uma RPC falhar, a plataforma deve indicar análise parcial — nunca esconder a falha.
 
-NZOChain scans the four supported EVM chains. Your overall RiskScore reflects your highest-risk chain — a wallet that is Safe on Ethereum but Critical on Polygon will display a Critical score overall. The dashboard breaks down your score by chain so you can see where the risk originates.
+Ver [Redes suportadas](/networks/overview).
 
-Each supported chain uses the same detection pipeline, with chain-specific RPC and explorers. Current scan networks: **Ethereum, BNB Chain, Polygon, Arbitrum** only. Solana is not supported.
+## Monitorização agendada vs scan on-demand
 
-See [Supported Networks](/networks/overview).
-
-## Scheduled monitoring vs. on-demand scans
-
-Opt-in wallet monitoring re-scans on a **6-hour cron** — it is **not** real-time, mempool, or event-driven continuous monitoring. Alerts fire after a scheduled scan finds new risk signals.
-
-On-demand scans are available any time from your dashboard and are useful for auditing a wallet you haven't connected before or checking an address you're about to send funds to.
+- **On-demand:** scan imediato na app ou via API.
+- **Reavaliação heurística:** a cada **4 horas**, sem consumir quota de scan completo (`GET /api/risk/monitoring-cadence`).
+- **Re-scan agendado:** opt-in, a cada **6 horas**, sujeito ao plano.
+- **Real-Time Monitoring:** âmbito separado nas mainnets Ethereum, BNB Chain, Polygon e Base. Em produção, `GET /api/risk/networks` reporta `operationalStatus: NOT_VERIFIED`. Não é mempool monitoring.

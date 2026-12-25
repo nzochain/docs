@@ -1,32 +1,35 @@
 ---
 title: "Webhooks"
-description: "Outbound HMAC webhooks. Currently supported: revocation.completed only."
+description: "Webhooks HMAC outbound. Evento live: apenas revocation.completed."
 sidebarTitle: "Webhooks"
 ---
 
 <Warning>
-  **Currently supported:** `revocation.completed` only.
-  Roadmap (Q1 2027): `wallet.scan.completed`, `risk.alert`.
-  There is no production dispatcher for other event names.
+  **Live:** `revocation.completed` apenas.  
+  **Roadmap (não live):** `wallet.scan.completed`, `risk.alert`.  
+  Não trates alertas B2C (email/push/Telegram) como webhooks B2B. Real-Time Monitoring não está operacionalmente verificado e não altera este contrato de webhooks.
 </Warning>
 
-Manage subscriptions in the [Developer Portal](https://developers.nzochain.com/webhooks) (UI recomendada) or via the developer session API:
+Gere subscrições no [Developer Portal](https://developers.nzochain.com) ou via API de sessão:
 
 ```
 POST https://api.nzochain.com/api/developer/projects/:projectId/webhooks
-Cookie / session JWT do portal (não uses X-API-Key nesta rota de gestão)
+Sessão JWT do portal (não uses X-API-Key nesta rota de gestão)
 Body: { "url": "https://your-app.com/hooks", "events": ["revocation.completed"] }
 ```
 
-A **API key** (`X-API-Key`) autentica chamadas `/v1/...`. A **sessão do portal** gere projectos/webhooks. Não mistures os dois contratos.
+A **API key** autentica `/v1/...`. A **sessão do portal** gere projectos/webhooks.
+
+O plano Starter permite até 3 eventos por webhook; Growth+ remove esse tecto de eventos. O único evento com dispatcher de produção continua a ser `revocation.completed`.
 
 ## Event: `revocation.completed`
 
-Fired when an approval revocation is confirmed on-chain.
+Disparado quando uma revogação de aprovação é confirmada on-chain.
 
 Headers:
 - `X-NZOChain-Signature: sha256=<hmac>`
 - `X-NZOChain-Event: revocation.completed`
+- `X-NZOChain-Delivery-Idempotency-Key: <deterministic-key>`
 
 ```json
 {
@@ -44,14 +47,14 @@ Headers:
 }
 ```
 
-## Verifying authenticity
+`network` pode ser qualquer uma das 18 redes EVM de revogação.
 
-HMAC-SHA256 of the **raw JSON body** with your `whsec_*` secret. Compare to `X-NZOChain-Signature` (prefix `sha256=`).
+## Verificar autenticidade
 
-## Delivery
+HMAC-SHA256 do **raw JSON body** com o secret `whsec_*`. Compara com `X-NZOChain-Signature` (prefixo `sha256=`).
 
-- HTTPS only (SSRF protections apply)
+## Entrega
+
+- HTTPS apenas (protecções SSRF)
 - Retries: 1s → 5s → 30s
-- Expect HTTP 2xx; non-2xx marks the webhook as failing after retries
-
-Full details: backend `docs/WEBHOOKS.md`.
+- Espera HTTP 2xx

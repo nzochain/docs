@@ -1,11 +1,11 @@
 ---
 title: "NZOChain: segurança Web3 para wallets EVM"
-description: "Detecta autorizações perigosas, contratos maliciosos e drainers antes de comprometeres os activos. App B2C e API B2B — quatro redes EVM."
+description: "Detecta autorizações perigosas, contratos maliciosos e drainers antes de comprometeres os activos. App B2C e API B2B nas 18 redes EVM."
 ---
 
 A NZOChain é infraestrutura de segurança Web3 da ASC AxiomTech. Analisa wallets, contratos e permissões, e devolve um veredito **antes** de assinares. **Não-custodial:** nunca temos as tuas chaves.
 
-Monitorização de wallets é **opt-in** com re-scan agendado (a cada 6 horas) — não é monitorização em tempo real nem mempool.
+Scan, contratos e revogação cobrem **18 redes EVM**. Real-Time Monitoring tem âmbito de **4 mainnets** e ainda não está verificado operacionalmente. Solana é uma capacidade **consultiva** separada.
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/quickstart">
@@ -15,7 +15,7 @@ Monitorização de wallets é **opt-in** com re-scan agendado (a cada 6 horas) �
     Pipeline de detecção e RiskScore.
   </Card>
   <Card title="API v1 REST" icon="code" href="/api/v1">
-    wallets/contracts risk, analyze, simulate e threats.
+    wallets/contracts risk, analyze, simulate, threats e forensics.
   </Card>
   <Card title="Preços" icon="credit-card" href="/pricing/individual">
     B2C (wallets) e B2B (API).
@@ -29,13 +29,13 @@ Monitorização de wallets é **opt-in** com re-scan agendado (a cada 6 horas) �
     Em [app.nzochain.com](https://app.nzochain.com) — assinatura de mensagem, sem mover fundos.
   </Step>
   <Step title="A NZOChain analisa">
-    Aprovações, contratos e ligações em Ethereum, BNB Chain, Polygon e Arbitrum.
+    Aprovações, contratos e ligações nas 18 redes EVM suportadas.
   </Step>
   <Step title="Vês o risco">
     Safe, Warning, High Risk ou Critical — em linguagem simples. Heurístico e advisory.
   </Step>
   <Step title="Revoga o perigoso">
-    Tu assinas a revogação na tua wallet.
+    Tu assinas a revogação na tua wallet. O efeito só existe depois da confirmação on-chain.
   </Step>
 </Steps>
 

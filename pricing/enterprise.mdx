@@ -8,23 +8,29 @@ Portal: [developers.nzochain.com](https://developers.nzochain.com) · Contacto E
 
 O plano **Free** serve para experimentar a API de risco (wallet + contrato). **Não inclui Transaction Firewall** (`analyze` / `simulate`).
 
+Pagamento B2B: **Stripe B2B Checkout**. NOWPayments desactivado. Stripe B2C desactivado.
+
 ## Matriz de features
 
 | Feature | Free | Starter | Growth | Business | Enterprise |
 |---|---|---|---|---|---|
 | Preço | $0 | $49 / mês | $149 / mês | $499 / mês | Contacto (pilot-grade) |
-| API calls / mês | 1 000 | 25 000 | 100 000 | 500 000 | Custom |
+| API calls / mês | 4 000 | 100 000 | 300 000 | 1 000 000 | Negociado |
 | Transaction Firewall | Não | Sim | Sim | Sim | Sim |
-| Simulações / mês | 0 | 100 | 2 000 | 10 000 | Custom |
+| Simulações / mês | 0 | 1 000 | 5 000 | 25 000 | Negociado |
 | Threat intel | Não | Não | Standard | Completo | Completo |
-| Webhook live | — | `revocation.completed` | idem (+ roadmap) | idem (+ roadmap) | idem (+ roadmap) |
+| Forensics B2B | Não | Sim (scope opt-in) | Sim | Sim | Sim |
+| Webhook live | — | `revocation.completed` | idem | idem | idem |
 
-## Rate limits
+API calls e simulações são **quotas independentes**.
 
-- **Global + per-path** throttles
-- **Free**: hard cap → `429 RATE_LIMIT`
-- **Starter / Growth / Business**: overage faturado; teto de segurança **3×** → `429 HARD_CEILING`
-- **Enterprise**: custom / ilimitado
+## Rate limits e quotas
+
+- Throttles globais + per-path + per-key
+- Free / Starter / Growth / Business: quota mensal aplicada no **limite contratado** → `429 RATE_LIMIT` (sem overage automático de 3×)
+- Enterprise: limites negociados. Sem limite configurado **não** significa capacidade ilimitada — fail-closed
+- Reset mensal: início do mês UTC
+- Esgotar a quota **não** expira a API Key
 
 ## O que cada plano desbloqueia em `/api/v1`
 
@@ -32,19 +38,20 @@ O plano **Free** serve para experimentar a API de risco (wallet + contrato). **N
 |---|---|---|---|
 | `POST /v1/wallets/risk` | Sim (quota) | Sim | Sim |
 | `POST /v1/contracts/risk` | Sim | Sim | Sim |
+| `POST /v1/contracts/token` | Sim | Sim | Sim |
 | `POST /v1/transactions/analyze` | **403 PLAN_UPGRADE_REQUIRED** | Sim | Sim |
 | `POST /v1/transactions/simulate` | 403 | Sim, até à quota | Sim |
 | `POST /v1/threats/check` | 403 | 403 | Sim |
+| `POST /v1/forensics/investigations` | 403 | Sim, com scope opt-in | Sim |
 
-Quando a quota de simulação acaba: **403 `SIMULATION_QUOTA`**.  
-Quando a feature não está no plano: **403 `PLAN_UPGRADE_REQUIRED`**.
+Quota de simulação esgotada: **403 `SIMULATION_QUOTA`**.  
+Feature fora do plano: **403 `PLAN_UPGRADE_REQUIRED`**.
 
 ## Notas
 
 - Autenticação: header `X-API-Key`
 - Base URL: `https://api.nzochain.com/api`
-- Redes: Ethereum, BNB, Polygon, Arbitrum (4 EVM)
-- Simulação live requer Tenderly; senão análise estática/degradada
+- Redes: 18 EVM para scan/contratos; Forensics nas 4 core; Solana Advisory separado
 - Enterprise: **pilot-grade** — sem SSO / VPC / SLA 99.9% públicos
 
-Documentação do contrato: [API v1 Firewall](/api/v1).
+Documentação do contrato: [API v1](/api/v1).

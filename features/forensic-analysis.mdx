@@ -1,0 +1,30 @@
+---
+title: "Análise forense de wallets"
+description: "Triagem heurística de cerca de 90 dias nas 4 redes core EVM. Advisory — nunca prova legal."
+sidebarTitle: "Forensic Analysis"
+---
+
+A análise forense reconstrói uma timeline heurística de saídas e aprovações para ajudar a triagem depois de um incidente. É **advisory**. Não é prova legal nem um relatório de auditoria.
+
+## Cobertura
+
+Redes: `ethereum`, `bnb`, `polygon`, `arbitrum` apenas.  
+Janela: cerca de **90 dias** de histórico público.  
+As 14 redes EVM adicionais e Solana **não** entram neste motor.
+
+## B2C
+
+A app expõe o modo forense em [app.nzochain.com/forensic](https://app.nzochain.com/forensic).
+
+## B2B
+
+| Método | Path | Scope | Plano |
+|---|---|---|---|
+| `POST` | `/api/v1/forensics/investigations` | `forensic.investigate` (opt-in) | Starter+ |
+| `GET` | `/api/v1/forensics/investigations/:id` | `forensic.investigate` | Starter+ |
+
+As investigações consomem o medidor normal de API calls. Quotas dedicadas de jobs forenses **ainda não estão productizadas**.
+
+Detalhe: [Wallet Forensics API](/api/forensics).
+
+O endpoint público legado `POST /api/forensic/analyze` existe para a app; não o trates como contrato B2B preferido.

@@ -1,37 +1,40 @@
 ---
 title: "NZOChain: vê o risco antes de assinar"
-description: "Infraestrutura de segurança Web3 não-custodial. Monitoriza wallets, detecta autorizações perigosas e contratos maliciosos — sem nunca ter as tuas chaves."
+description: "Infraestrutura de segurança Web3 não-custodial. Analisa wallets, aprovações, contratos e transacções nas 18 redes EVM — sem nunca ter as tuas chaves."
 sidebarTitle: "Introdução"
 ---
 
 Não perdes a wallet no momento do hack. Perdes-na mais cedo, quando assinas algo **errado**. A NZOChain analisa autorizações, contratos, drainers e ligações suspeitas **antes** dos activos saírem.
 
 <Note>
-A NZOChain é **read-only** em relação aos fundos. Nunca temos chaves, seed phrases nem capacidade de mover tokens. Só tu assinas, na tua carteira.
+A NZOChain é **não-custodial**. Nunca temos chaves, seed phrases nem capacidade de mover tokens. Só tu assinas, na tua carteira.
 </Note>
 
-## O que protegemos
+## O que a plataforma faz
 
-**Aprovações infinitas** — um contrato pode gastar o token para sempre. Se o contrato ou o site for comprometido, esvaziam esse token sem nova assinatura tua. A NZOChain assinala e ajuda a **revogar** (tu confirmas na wallet).
+**Wallet Security e RiskScore** — scan on-demand de uma wallet, com pontuação 0–100 e decisão advisory `ALLOW | REVIEW | BLOCK`.
 
-**Contratos maliciosos** — honeypots, tokens falsos, bytecode por verificar. Analisamos o contrato antes de interages.
+**Aprovações e revogação** — detecção de permissões perigosas (incluindo allowances ilimitadas) e construção de transacções de revogação que **tu** confirmas na wallet.
 
-**dApps falsas / phishing** — interfaces clonadas para roubar assinaturas.
+**Análise de contratos e tokens** — sinais nativos on-chain, explorer e inteligência complementar quando disponível.
 
-**Drainers silenciosos** — uma assinatura escondida no calldata. A simulação mostra o que o transacção faria **antes** de confirmares.
+**Simulação de transacção** — quando o plano e a rede o permitem; senão a API devolve análise estática/degradada de forma explícita.
 
-## Quatro pilares
-
-1. **Monitorização** opt-in das wallets (re-scan a cada **6h** — não tempo real / mempool).
-2. **RiskScore** heurístico — Safe / Warning / High Risk / Critical (e decisão API `ALLOW | REVIEW | BLOCK`). Rules + multi-source; não AI-powered.
-3. **Revogação** de permissões perigosas, assinada por ti.
-4. **Simulação** de transacção (live via Tenderly; senão estática/degradada; B2B com quota).
+**Monitorização** — re-scan agendado opt-in (6h) e reavaliação heurística (4h). Real-Time Monitoring é um âmbito separado nas 4 mainnets de prioridade, ainda **não verificado operacionalmente** em produção.
 
 ## Redes (produto actual)
 
-Scan e revogação cobrem **4 chains EVM**: Ethereum, BNB Chain, Polygon, Arbitrum. **Solana não é suportada.** Não afirmamos “30+ chains”.
+Não misturar estes três números:
 
-Wallets: MetaMask, WalletConnect e outras via o conector da app.
+| Capacidade | Contagem | Notas |
+|---|---|---|
+| Redes EVM para RPC, scans, contratos e revogação | **18** | Ethereum, BNB, Polygon, Arbitrum, Base, Optimism, Avalanche, Unichain, Gnosis, Linea, zkSync Era, Scroll, Mantle, Sonic, Celo, Sei EVM, Berachain, Cronos |
+| Mainnets no âmbito de Real-Time Monitoring | **4** | Ethereum, BNB Chain, Polygon, Base — `operationalStatus: NOT_VERIFIED` |
+| Solana Advisory | **capacidade consultiva separada** | Motor nativo SPL / Token-2022. Em produção, o RPC Solana **não está configurado** (`GET /api/solana/health` → `rpc_not_configured`). Não é uma 19.ª rede EVM. |
+
+`GET https://api.nzochain.com/api/stats/public` devolve `blockchainsSupported: 18`.
+
+Detalhe: [Redes suportadas](/networks/overview).
 
 ## Produtos
 
@@ -41,15 +44,15 @@ Preços: [individuais](/pricing/individual) · [API B2B](/pricing/enterprise).
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Liga a carteira na app e corre o primeiro scan.
+    Liga a carteira na app e corre a primeira chamada REST.
   </Card>
   <Card title="API v1 REST" icon="code" href="/api/v1">
     Integração B2B sem SDK — X-API-Key + HTTP.
   </Card>
   <Card title="Planos B2C" icon="wallet" href="/pricing/individual">
-    Wallets e monitorização opt-in (6h).
+    Wallets, scans e revogação assinada.
   </Card>
   <Card title="Planos B2B" icon="building" href="/pricing/enterprise">
-    Firewall, simulação e threat intel.
+    Firewall, simulação, threat intel e quotas.
   </Card>
 </CardGroup>

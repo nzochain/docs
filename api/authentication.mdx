@@ -1,6 +1,6 @@
 ---
 title: "Autenticação da API"
-description: "X-API-Key com a chave do portal. Scopes wallet.scan, contract.scan, transaction.analyze e threat.check."
+description: "X-API-Key com a chave do portal. Scopes wallet.scan, contract.scan, transaction.analyze, threat.check e forensic.investigate."
 sidebarTitle: "Authentication"
 ---
 
@@ -12,30 +12,31 @@ X-API-Key: YOUR_API_KEY
 
 Não é sessão cookie e **não** é `Authorization: Bearer` nestas rotas de produto.
 
-A gestão de projectos, keys e webhooks no portal usa a **sessão JWT do developer** — contrato separado da API key de produto.
+A gestão de projectos, keys e webhooks no portal usa a **sessão JWT do developer** — contrato separado.
 
 ## Obter a chave
 
 1. Entra em [developers.nzochain.com](https://developers.nzochain.com).
 2. Cria um projecto.
-3. Gera uma API key (`pk_live_...`) e guarda-a — trata-a como segredo.
+3. Gera uma API key (`pk_live_...` ou `pk_test_...`) e guarda-a como segredo.
 
-Keys novas recebem por omissão os scopes de produto v1 (inclui `wallet.scan`). Podes restringir permissões no portal.
+Keys novas recebem por omissão: `wallet.scan`, `contract.scan`, `transaction.analyze`, `threat.check`, `risk.score`.  
+`forensic.investigate`, scopes de revogação e `webhooks.revocation` são opt-in.
 
-A app B2C ([app.nzochain.com](https://app.nzochain.com)) **não** usa esta chave: usa ligação de carteira.
+A app B2C **não** usa esta chave.
 
 ## Scopes (v1)
 
 | Scope | Endpoint |
 |---|---|
 | `wallet.scan` | `POST /v1/wallets/risk` |
-| `contract.scan` | `POST /v1/contracts/risk` |
+| `contract.scan` | `POST /v1/contracts/risk` e `POST /v1/contracts/token` |
 | `transaction.analyze` | `POST /v1/transactions/analyze` e `.../simulate` |
 | `threat.check` | `POST /v1/threats/check` |
+| `forensic.investigate` | `POST/GET /v1/forensics/investigations` (opt-in) |
 
-Sem o scope exigido → **403** com `SCOPE_REQUIRED` e o campo `required`.
-
-O gating de **plano** (Free vs Starter vs Growth) é independente do scope: podes ter o scope e mesmo assim receber `PLAN_UPGRADE_REQUIRED`.
+Sem o scope → **403** `SCOPE_REQUIRED`.  
+O gating de plano é independente do scope.
 
 ## Exemplo
 
@@ -46,30 +47,17 @@ curl -X POST "https://api.nzochain.com/api/v1/wallets/risk?lang=pt" \
   -d '{"wallet":"0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234","network":"ethereum"}'
 ```
 
-```javascript
-const res = await fetch('https://api.nzochain.com/api/v1/wallets/risk?lang=en', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-API-Key': process.env.NZOCHAIN_API_KEY,
-  },
-  body: JSON.stringify({ wallet: '0x...', network: 'ethereum' }),
-});
-const { success, data } = await res.json();
-```
+Sem chave, produção devolve **401** `{ "success": false, "error": "X-API-Key header ausente", "code": "Unauthorized" }`.
 
-## Erros de auth
+## Quota vs expiração da key
 
-| HTTP | Significado |
-|---|---|
-| 401 | `X-API-Key` em falta, inválida ou revogada |
-| 403 | `SCOPE_REQUIRED` — scope em falta na key |
-
-403 de **plano** (`PLAN_UPGRADE_REQUIRED`, `SIMULATION_QUOTA`) e 429 de **quota** são outra camada — ver [erros](/api/errors).
+- A quota mensal segue o plano da conta B2B.
+- Esgotar a quota → `429 RATE_LIMIT`; a key continua válida.
+- `401` só se a key estiver ausente, inválida, revogada, inactiva ou com `expiresAt` no passado.
 
 ## Boas práticas
 
-- Só no servidor. Nunca no JavaScript do browser de um dApp público.
-- Variável de ambiente. Roda chaves se vazarem.
-- Uma chave por ambiente (dev / prod).
-- Não existe SDK oficial publicado — usa REST/`fetch`/`curl`.
+- Só no servidor.
+- Variável de ambiente.
+- Uma chave por ambiente.
+- Sem SDK oficial — usa REST.

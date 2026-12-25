@@ -1,6 +1,6 @@
 ---
 title: "FAQ"
-description: "Custódia, redes, planos B2C/B2B, API v1, monitorização 6h, simulação Tenderly e o que acontece se já assinaste algo suspeito."
+description: "Custódia, redes, planos B2C/B2B, API v1, monitorização, simulação e o que fazer se já assinaste algo suspeito."
 sidebarTitle: "FAQ"
 ---
 
@@ -10,48 +10,46 @@ sidebarTitle: "FAQ"
 
 ## O que é uma aprovação e porque é perigosa?
 
-É uma autorização para um contrato gastar os teus tokens. Muitas são **ilimitadas** e ficam para sempre. Se o contrato ou o site for comprometido, podem esvaziar esse token **sem nova assinatura**.
+É uma autorização para um contrato gastar os teus tokens. Muitas são **ilimitadas**. Se o contrato for comprometido, podem esvaziar esse token **sem nova assinatura**.
 
 ## O que faço se já assinei algo suspeito?
 
-Corre um scan, vê o que está activo e revoga o perigoso. A simulação (live via Tenderly, senão estática/degradada) ajuda a não repetir o erro na próxima assinatura. Na app: modo “Fui hackeado” / forensic para **timeline heurística e advisory** — nunca prova definitiva. 
+Corre um scan, vê o que está activo e revoga o perigoso. A simulação ajuda a não repetir o erro. O modo forense é timeline **heurística e advisory**.
 
 ## Quantas blockchains estão suportadas?
 
-**Quatro** EVM no produto de scan: Ethereum, BNB Chain, Polygon, Arbitrum. **Solana não é suportada.** Ver [Redes](/networks/overview).
+**18 redes EVM** para RPC, scan, contratos e revogação. **4 mainnets** no âmbito de Real-Time Monitoring (ainda `NOT_VERIFIED`). **Solana Advisory** é consultivo e separado. Ver [Redes](/networks/overview).
+
+## Solana está totalmente operacional?
+
+**Não a anuncies assim.** O motor existe, mas em produção o RPC Solana reporta `rpc_not_configured`. Ver [Solana Advisory](/features/solana-advisory).
 
 ## A monitorização é em tempo real?
 
-**Não.** É **opt-in**, com re-scan agendado a cada **6 horas**. Não há mempool nem monitorização contínua event-driven.
+O produto disponível no dia-a-dia é scan on-demand, reavaliação heurística a 4h e re-scan agendado opt-in a 6h. Real-Time Monitoring tem âmbito de 4 mainnets e **não** está verificado operacionalmente em produção.
 
 ## Quais são os planos B2C?
 
-Free ($0, 1 wallet), Basic ($4.99, 3), Pro ($9.99, 10), Premium ($19.99, 50). Monitorização opt-in (cron 6h) nos planos. Scans/contratos são limites técnicos. Anual = 2 meses grátis. [Tabela](/pricing/individual).
+Free ($0), Basic ($4.99), Pro ($9.99), Premium ($19.99). [Tabela](/pricing/individual). Pagamento crypto on-chain. Stripe B2C desactivado.
 
 ## Quais são os planos B2B?
 
-Free (1 000 calls, **sem** Firewall) → Starter $49 → Growth $149 → Business $499 → Enterprise **pilot-grade** (contrato). Sem SSO/VPC/SLA 99.9 no catálogo actual. [Matriz](/pricing/enterprise).
+Free ($0, 4 000 calls, sem Firewall) → Starter $49 → Growth $149 → Business $499 → Enterprise pilot-grade. [Matriz](/pricing/enterprise). Stripe B2B activo.
 
 ## A API bloqueia quando passo o limite de calls?
 
-**Depende do plano.**
-
-| Plano | Comportamento |
-|---|---|
-| **Free** | Hard cap → `429 RATE_LIMIT` ao atingir a quota (1 000) |
-| **Starter / Growth / Business** | Soft: overage faturado no ciclo; bloqueio só acima de **3×** a quota → `429 HARD_CEILING` |
-| **Enterprise** | Sem teto público (custom) |
-
-Alertas ao dono da key aos **80%** e **100%** (email). Admin (Telegram) quando a key entra em overage. Também existem throttles **globais** e **por path**. Simulações: `403 SIMULATION_QUOTA`. Features fora do plano: `403 PLAN_UPGRADE_REQUIRED`.
+Sim. Todos os planos de catálogo aplicam a quota contratada → `429 RATE_LIMIT`. Não há overage automático de 3×. Enterprise sem quota configurada falha fechado.
 
 ## Como autentico a API?
 
-Header `X-API-Key` com a chave do [portal](https://developers.nzochain.com). Base: `https://api.nzochain.com/api`. Não uses Bearer nas rotas B2B actuais. **Não existe SDK oficial publicado** — integra via REST (`curl` / `fetch`). Ver [Quickstart](/quickstart).
+Header `X-API-Key`. Base: `https://api.nzochain.com/api`. Não uses Bearer nas rotas B2B de produto. Sem SDK oficial.
 
 ## Que webhooks existem?
 
-Só **`revocation.completed`** está live. Outros eventos (ex. `wallet.scan.completed`, `risk.alert`) estão em roadmap. Ver [Webhooks](/api/webhooks).
+Só **`revocation.completed`** está live. Ver [Webhooks](/api/webhooks).
 
 ## A NZOChain pede seed?
 
 Nunca. Login B2C = ligar wallet + assinar mensagem.
+
+Mais problemas: [Troubleshooting](/troubleshooting).

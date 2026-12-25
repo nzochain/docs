@@ -1,0 +1,51 @@
+---
+title: "Troubleshooting"
+description: "Erros comuns de integração REST, redes, quotas e Solana Advisory."
+sidebarTitle: "Troubleshooting"
+---
+
+## 401 `X-API-Key header ausente`
+
+Envia o header `X-API-Key`. Não uses `Authorization: Bearer` nas rotas `/api/v1/...`.
+
+## 400 em JSON
+
+O body tem de ser JSON válido com `Content-Type: application/json`. Um body mal formado devolve 400 antes da autenticação.
+
+## 400 `Rede EVM não suportada`
+
+Usa uma das 18 chaves (`ethereum`, `bnb`, `polygon`, `arbitrum`, `base`, …). Não envies `eth` nem chain ID no campo `network` do scan. No `analyze`, usa `chainId` numérico.
+
+## 403 `SCOPE_REQUIRED`
+
+A key não tem o scope do endpoint. Keys novas incluem os 4 scopes v1; `forensic.investigate` é opt-in.
+
+## 403 `PLAN_UPGRADE_REQUIRED`
+
+`analyze` / `simulate` exigem Starter+. `threats` exige Growth+. Forensics exige Starter+.
+
+## 403 `SIMULATION_QUOTA`
+
+A quota mensal de simulações acabou. API calls e simulações são medidores separados.
+
+## 429 `RATE_LIMIT`
+
+Quota mensal de API calls esgotada, ou throttle de infra. A key continua válida. Reset no início do mês UTC para a quota mensal.
+
+## Scan devolve análise parcial
+
+Uma RPC, explorer ou GoPlus falhou. Lê `dataQuality` / avisos. Não trates o resultado como garantia.
+
+## Solana health `rpc_not_configured`
+
+Produção não tem RPC Solana configurado. Não integres Solana até `GET /api/solana/health` devolver `ok: true`.
+
+## Webhook não chega
+
+Confirma HTTPS, evento `revocation.completed`, e verificação HMAC do **raw body**. A gestão de webhooks usa a sessão do portal, não a API key de produto.
+
+## Ainda preso
+
+- Docs: [docs.nzochain.com](https://docs.nzochain.com)
+- Portal: [developers.nzochain.com](https://developers.nzochain.com)
+- Suporte: `support@nzochain.com`

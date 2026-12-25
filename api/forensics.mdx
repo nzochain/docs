@@ -1,0 +1,46 @@
+---
+title: "Wallet Forensics API"
+description: "API B2B para investigações forenses de wallets nas 4 redes core EVM."
+sidebarTitle: "Forensics"
+---
+
+Investiga saídas e aprovações com o motor de Wallet Forensics. Janela pública de cerca de **90 dias**. Resultado **advisory**.
+
+## Requisitos
+
+- API key com scope `forensic.investigate` (opt-in; **não** vem nas keys novas por omissão)
+- Plano B2B **Starter** ou superior
+- Consome o medidor mensal de **API calls**
+- Quotas dedicadas de jobs forenses ainda **não** estão productizadas
+
+## Cobertura
+
+`ethereum`, `bnb`, `polygon`, `arbitrum`. Máximo 4 redes por pedido.
+
+## Submeter investigação
+
+`POST /api/v1/forensics/investigations`
+
+```json
+{
+  "address": "0x...",
+  "networks": ["ethereum", "bnb", "polygon", "arbitrum"],
+  "story": "optional free-text context"
+}
+```
+
+Header opcional: `Idempotency-Key` — replays devolvem a mesma investigação.
+
+## Obter investigação
+
+`GET /api/v1/forensics/investigations/{id}`
+
+Só devolve investigações do projecto da API key.
+
+```bash
+curl -X POST "https://api.nzochain.com/api/v1/forensics/investigations" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -H "Idempotency-Key: inv-001" \
+  -d '{"address":"0x742d35Cc6634C0532925a3b8D4C9B5e55d7b1234","networks":["ethereum"]}'
+```
