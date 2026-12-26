@@ -4,7 +4,7 @@ Documentação Mintlify publicada em [docs.nzochain.com](https://docs.nzochain.c
 
 Fonte de verdade do produto: backend `nzochain/nzochain-api` (`master`), app B2C `nzochain/nzochain-app` (`master`) e a API de produção `https://api.nzochain.com/api`.
 
-Este repositório descreve o que está implementado: 18 redes EVM para RPC/scan/contratos/revogação, 4 mainnets no âmbito de Real-Time Monitoring, Solana Advisory como capacidade consultiva separada, API v1, quotas e gating.
+Este repositório descreve o produto verificado: 18 redes EVM para RPC/scan/contratos/revogação, Solana como capacidade nativa separada, o âmbito de Real-Time Monitoring, API v1, quotas e gating.
 
 ```bash
 npm i -g mint

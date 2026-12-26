@@ -1,6 +1,6 @@
 ---
 title: "NZOChain: vê o risco antes de assinar"
-description: "Infraestrutura de segurança Web3 não-custodial. Analisa wallets, aprovações, contratos e transacções nas 18 redes EVM — sem nunca ter as tuas chaves."
+description: "Infraestrutura de segurança Web3 não-custodial. Analisa wallets, aprovações, contratos e transacções nas 18 redes EVM e em Solana — sem nunca ter as tuas chaves."
 sidebarTitle: "Introdução"
 ---
 
@@ -20,17 +20,19 @@ A NZOChain é **não-custodial**. Nunca temos chaves, seed phrases nem capacidad
 
 **Simulação de transacção** — quando o plano e a rede o permitem; senão a API devolve análise estática/degradada de forma explícita.
 
-**Monitorização** — re-scan agendado opt-in (6h) e reavaliação heurística (4h). Real-Time Monitoring é um âmbito separado nas 4 mainnets de prioridade, ainda **não verificado operacionalmente** em produção.
+**Monitorização** — re-scan agendado opt-in (6h) e reavaliação heurística (4h). Real-Time Monitoring é um âmbito separado nas mainnets Ethereum, BNB Chain, Polygon e Base; a cobertura live ainda não está verificada.
+
+**Solana** — capacidade nativa Base58 para SOL, SPL Token e Token-2022, incluindo risco, inspecção de programas e delegates. Ver [Solana](/features/solana-advisory).
 
 ## Redes (produto actual)
 
-Não misturar estes três números:
+A NZOChain publica três famílias de capacidade, cada uma com o seu próprio âmbito:
 
 | Capacidade | Contagem | Notas |
 |---|---|---|
 | Redes EVM para RPC, scans, contratos e revogação | **18** | Ethereum, BNB, Polygon, Arbitrum, Base, Optimism, Avalanche, Unichain, Gnosis, Linea, zkSync Era, Scroll, Mantle, Sonic, Celo, Sei EVM, Berachain, Cronos |
-| Mainnets no âmbito de Real-Time Monitoring | **4** | Ethereum, BNB Chain, Polygon, Base — `operationalStatus: NOT_VERIFIED` |
-| Solana Advisory | **capacidade consultiva separada** | Motor nativo SPL / Token-2022. Em produção, o RPC Solana **não está configurado** (`GET /api/solana/health` → `rpc_not_configured`). Não é uma 19.ª rede EVM. |
+| Mainnets no âmbito de Real-Time Monitoring | **4** | Ethereum, BNB Chain, Polygon, Base. A cobertura live ainda não está verificada |
+| Solana | **capacidade nativa separada** | SOL, SPL Token e Token-2022. Não é uma 19.ª rede EVM e não entra em `blockchainsSupported: 18` |
 
 `GET https://api.nzochain.com/api/stats/public` devolve `blockchainsSupported: 18`.
 

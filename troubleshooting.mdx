@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-description: "Erros comuns de integração REST, redes, quotas e Solana Advisory."
+description: "Erros comuns de integração REST, redes, quotas e Solana."
 sidebarTitle: "Troubleshooting"
 ---
 
@@ -36,9 +36,9 @@ Quota mensal de API calls esgotada, ou throttle de infra. A key continua válida
 
 Uma RPC, explorer ou GoPlus falhou. Lê `dataQuality` / avisos. Não trates o resultado como garantia.
 
-## Solana health `rpc_not_configured`
+## Solana devolve análise parcial
 
-Produção não tem RPC Solana configurado. Não integres Solana até `GET /api/solana/health` devolver `ok: true`.
+Lê `dataQuality` e `incompleteReasons`. O histórico pode estar limitado a uma janela recente de assinaturas. Um endereço EVM `0x…` é rejeitado: Solana exige Base58.
 
 ## Webhook não chega
 

@@ -7,7 +7,7 @@ sidebarTitle: "How It Works"
 Quando ligas uma wallet à NZOChain, a plataforma corre um pipeline de detecção sobre actividade on-chain pública. Podes também activar **re-scan agendado opt-in** (a cada 6 horas). O RiskScore é triagem advisory — não prova forense definitiva.
 
 <Info>
-  A NZOChain é read-only relativamente aos fundos. Nunca detém chaves privadas. Revogações e outras acções on-chain são assinadas **por ti**. Cobertura de scan: **18 redes EVM**. Solana é consultivo e separado. Ver [Redes](/networks/overview).
+  A NZOChain é read-only relativamente aos fundos. Nunca detém chaves privadas. Revogações e outras acções on-chain são assinadas **por ti**. Cobertura de scan EVM: **18 redes**. Solana é uma capacidade nativa separada. Ver [Redes](/networks/overview).
 </Info>
 
 ## Pipeline de detecção
@@ -67,4 +67,4 @@ Ver [Redes suportadas](/networks/overview).
 - **On-demand:** scan imediato na app ou via API.
 - **Reavaliação heurística:** a cada **4 horas**, sem consumir quota de scan completo (`GET /api/risk/monitoring-cadence`).
 - **Re-scan agendado:** opt-in, a cada **6 horas**, sujeito ao plano.
-- **Real-Time Monitoring:** âmbito separado nas mainnets Ethereum, BNB Chain, Polygon e Base. Em produção, `GET /api/risk/networks` reporta `operationalStatus: NOT_VERIFIED`. Não é mempool monitoring.
+- **Real-Time Monitoring:** âmbito separado nas mainnets Ethereum, BNB Chain, Polygon e Base. A cobertura live ainda não está verificada. Não é mempool monitoring.

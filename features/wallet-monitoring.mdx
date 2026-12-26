@@ -1,17 +1,17 @@
 ---
 title: "Monitorização de wallets"
-description: "Re-scan agendado opt-in a cada 6 horas e reavaliação heurística a cada 4 horas. Real-Time Monitoring é um âmbito separado, ainda não verificado em produção."
+description: "Scan on-demand, reavaliação heurística a 4 horas, re-scan agendado opt-in a 6 horas e o âmbito separado de Real-Time Monitoring."
 sidebarTitle: "Wallet Monitoring"
 ---
 
-A NZOChain separa três modos. Não os descrevas como o mesmo produto.
+A NZOChain separa quatro modos de monitorização. Cada modo tem cadência e estado próprios.
 
 | Modo | Cadência | Estado |
 |---|---|---|
 | Scan on-demand | Quando o utilizador ou a API pede | Disponível |
 | Reavaliação heurística | 4 horas, sem consumir quota de scan completo | Disponível (`GET /api/risk/monitoring-cadence`) |
 | Re-scan agendado | 6 horas, **opt-in**, sujeito ao plano | Disponível quando activado |
-| Real-Time Monitoring | Event-driven nas 4 mainnets de prioridade | Âmbito definido; `operationalStatus: NOT_VERIFIED` em produção |
+| Real-Time Monitoring | Entrega de eventos nas mainnets de prioridade | Âmbito definido; cobertura live ainda não verificada |
 
 `GET /api/risk/monitoring-cadence` devolve `heuristicReassessmentHours: 4` e `scheduledRescanHours: 6`.
 
@@ -30,11 +30,15 @@ Canais de alerta seguem o plano (in-app, Telegram opcional). O re-scan agendado 
 
 ## Real-Time Monitoring
 
-Âmbito de prioridade: **Ethereum, BNB Chain, Polygon, Base**. Test-only: Sepolia. Deferred: Arbitrum, Optimism, Avalanche, Gnosis.
+O Real-Time Monitoring é um serviço event-driven baseado em actividade de endereços. Não substitui o scan on-demand nem o re-scan agendado.
 
-Em produção, `GET /api/risk/networks` reporta `realtimeMonitoringPolicy.operationalStatus = NOT_VERIFIED`. Não há prova operacional para anunciar monitoring contínuo live.
+Âmbito de prioridade: **Ethereum, BNB Chain, Polygon, Base**.  
+Sepolia existe apenas para validação.  
+Arbitrum, Optimism, Avalanche e Gnosis estão fora deste âmbito inicial.
 
-Os planos B2C pagos mencionam um add-on opcional de real-time monitoring. Esse add-on permanece sujeito a capacidade de provider e verificação operacional.
+A cobertura live ainda não está disponível em produção. Os planos B2C pagos podem mencionar um add-on opcional; esse add-on permanece indisponível.
+
+Solana não faz parte desta cobertura EVM.
 
 ## API B2B
 

@@ -25,7 +25,7 @@ Começa por [API v1](/api/v1) e o [Quickstart](/quickstart). Auth: [X-API-Key](/
 
 ## Redes
 
-- Wallet scan v1: 18 redes EVM + identificadores Solana no DTO unificado. Solana em produção está condicionado a RPC configurado (hoje `rpc_not_configured`).
+- Wallet scan v1: 18 redes EVM + Solana (`solana`, `solana-devnet`) com endereços Base58.
 - Contract/token: 18 EVM
 - Simulate: 18 EVM; Solana rejeitada
 - Forensics: 4 core EVM
@@ -41,7 +41,8 @@ Ver [Redes](/networks/overview).
 | `GET` | `/risk/monitoring-cadence` | 4h heurística / 6h re-scan |
 | `GET` | `/plans` | Catálogo B2C |
 | `GET` | `/solana/health` | Estado RPC Solana |
-| `GET` | `/solana/capabilities` | Matriz Solana Advisory |
+| `GET` | `/solana/capabilities` | Matriz de capacidades nativas Solana |
+| `POST` | `/solana/wallet/assess` | Análise nativa de wallet Solana |
 
 ## Rate limits e quotas
 

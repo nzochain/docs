@@ -1,49 +1,68 @@
 ---
-title: "Solana Advisory"
-description: "Capacidade consultiva nativa Solana (SOL + SPL / Token-2022), separada das 18 redes EVM. Não anunciar como rede totalmente operacional."
-sidebarTitle: "Solana Advisory"
+title: "Solana"
+description: "Capacidade nativa Solana da NZOChain: leitura Base58, SOL, SPL Token, Token-2022, análise de risco, inspecção de programas e revogação de delegates."
+sidebarTitle: "Solana"
 ---
 
-Solana é uma **família nativa separada**. Não é uma 19.ª rede EVM e não entra em `blockchainsSupported: 18`.
+Solana é uma **blockchain nativa**, distinta das 18 redes EVM. Os endereços são Base58. As permissões relevantes são delegates e autoridades SPL / Token-2022, não allowances ERC-20.
 
-A app B2C tem uma superfície consultiva em [app.nzochain.com/solana](https://app.nzochain.com/solana/).
+A app B2C expõe esta capacidade em [app.nzochain.com/solana](https://app.nzochain.com/solana/).
 
-## O que o código implementa
+## O que podes fazer
 
-O backend inclui um motor Solana para:
+| Capacidade | Descrição |
+|---|---|
+| Wallet scan | Lê SOL, contas SPL Token e Token-2022 de um endereço Base58 |
+| Risk analysis | Combina histórico, delegates, autoridades, extensões Token-2022 e threat intelligence complementar |
+| Program inspection | Inspecciona ownership, loader, upgrade authority e estado executable. Não é auditoria formal de código |
+| Transaction analysis | Descodifica e simula uma transacção Solana serializada com `simulateTransaction`, sem broadcast |
+| Delegate discovery | Lista delegates SPL / Token-2022 e autoridades associadas |
+| Delegate revocation | Constrói uma transacção não-custodial; o efeito só existe depois da assinatura e confirmação on-chain |
 
-- scan de wallet (SOL + SPL Token + Token-2022)
-- análise de risco
-- inspecção de program security (metadata only; **não** é auditoria formal)
-- simulação nativa `simulateTransaction` (sem broadcast, sem Tenderly)
-- descoberta/revogação de delegates SPL — distinta de ERC-20
+Identificadores de cluster: `solana` (Mainnet) e `solana-devnet` (Devnet).
 
-Identificadores: `solana`, `solana-devnet`.
+## API
 
-## Estado de produção (verificar sempre)
+Estes endpoints públicos descrevem e executam a capacidade nativa:
 
-Em 2026-12-25, os endpoints públicos reportam:
+| Método | Path | Uso |
+|---|---|---|
+| `GET` | `/solana/health` | Estado da ligação RPC |
+| `GET` | `/solana/capabilities` | Matriz de capacidades nativas |
+| `GET` | `/solana/monitoring/status` | Estado da monitorização Solana |
+| `POST` | `/solana/wallet/assess` | Análise de wallet |
+| `POST` | `/solana/program/analyze` | Inspecção de programa ou mint |
+| `POST` | `/solana/transaction/analyze` | Análise e simulação sem broadcast |
+| `POST` | `/solana/approvals/discover` | Descoberta de delegates |
+| `POST` | `/solana/revoke/build` | Construção da transacção de revogação |
+| `POST` | `/solana/revoke/confirm` | Confirmação on-chain após assinatura |
 
-- `GET /api/solana/health` → `ok: false`, `error: rpc_not_configured`
-- `GET /api/solana/capabilities` → `rpc.configured: false` em mainnet e devnet
-- `GET /api/solana/monitoring/status` → `productionLiveEnabled: false`, RPC/WS não configurados
-
-Por isso a documentação oficial trata Solana como **Advisory / consultivo**, não como rede totalmente operacional.
-
-## O que Solana não é
-
-- Não usa `chainId` EVM
-- Não entra em `POST /api/v1/transactions/simulate` (esse endpoint rejeita Solana)
-- Não entra em Forensics B2C/B2B (4 redes core EVM)
-- Real-time Solana está gated (`SOLANA_REALTIME_ENABLED=false`)
-- Email B2C de alertas Solana está desactivado; canais previstos: Telegram + in-app, quando o monitoring for activado
-
-## Como verificar
+A API v1 de wallet risk também aceita `network: "solana"` ou `"solana-devnet"` com um endereço Base58.
 
 ```bash
 curl -sS https://api.nzochain.com/api/solana/health
-curl -sS https://api.nzochain.com/api/solana/capabilities
-curl -sS https://api.nzochain.com/api/risk/networks
+curl -sS -X POST https://api.nzochain.com/api/solana/wallet/assess \
+  -H "Content-Type: application/json" \
+  -d '{"wallet":"YOUR_BASE58_ADDRESS","cluster":"solana"}'
 ```
 
-Se `rpc_not_configured`, não executes integrações Solana contra produção.
+Um endereço `0x…` é rejeitado. Uma análise incompleta deve ser lida através de `dataQuality` e nunca como garantia de segurança.
+
+## Separação face a EVM
+
+- Solana não usa `chainId` EVM
+- `POST /api/v1/transactions/simulate` rejeita Solana; a simulação nativa está em `/solana/transaction/analyze`
+- Forensics permanece nas 4 redes core EVM
+- A revogação EVM não aceita Solana
+- O contador público `blockchainsSupported: 18` refere-se apenas às redes EVM
+
+## Monitorização
+
+A monitorização em tempo real por WebSocket **não** está activa em produção. O scan on-demand Solana é independente desse serviço.
+
+## Limitações
+
+- A inspecção de programas é metadata-only
+- GoPlus Solana token security é uma fonte Beta complementar
+- O histórico de wallet pode ser limitado a uma janela recente de assinaturas
+- Algumas extensões Token-2022 são detectadas por presença, sem expansão completa dos campos

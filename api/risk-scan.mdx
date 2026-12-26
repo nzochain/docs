@@ -20,7 +20,7 @@ POST https://api.nzochain.com/api/risk/scan
 | Campo | Tipo | Obrigatório | Notas |
 |---|---|---|---|
 | `wallet` | string | sim | Morada EVM `0x…` ou Base58 se `network` for Solana |
-| `network` | string | não | 18 chaves EVM, ou `solana` / `solana-devnet` (Advisory; RPC de produção actualmente não configurado). Default `ethereum` |
+| `network` | string | não | 18 chaves EVM, ou `solana` / `solana-devnet` com endereço Base58. Default `ethereum` |
 | `forceRefresh` | boolean | não | Ignora caches |
 | `includeBlocked` | boolean | não | Inclui blacklist pessoal |
 | `requesterWallet` | string | não | Contexto opcional |
